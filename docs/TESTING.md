@@ -2,3 +2,16 @@
 Jalankan [QA](../QA.md) dan [matriks](ACCEPTANCE.md). Uji perangkat menggunakan arm64 dan build debug. connectedDebugAndroidTest dapat melepas aplikasi uji, jadi instal ulang APK sesudahnya. Untuk pemeriksaan izin, berikan dan cabut Akses Penggunaan lewat Pengaturan, kembali ke preview dan pastikan data ditutup. Gunakan hanya demo saat merekam tampilan. Periksa izin APK dengan `aapt dump permissions app/build/outputs/apk/debug/app-debug.apk`.
 
 Lint ProtectedPermissions dikecualikan hanya pada PACKAGE_USAGE_STATS. Akses khusus ini diberikan pengguna lewat Settings, lalu diperiksa via AppOps. Deklarasi manifest sendiri tidak memberikan akses. Jangan perluas pengecualian ke izin lain.
+
+## Bukti visual dan latensi
+LayoutTest merender scene juara sintetis dalam kotak Compose 360×800 dp (150%), 390×844 dp dan 500×960 dp (100%) pada perangkat fisik. Tunggu animasi hanya dalam tes. PNG ditulis ke cache debug dan perlu diperiksa secara visual. Gunakan runner manual agar berkas masih tersedia sebelum uninstall.
+
+```sh
+./gradlew assembleDebug assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w id.naidra.ketap.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as id.naidra.ketap cat cache/demo-360.png > /tmp/demo-360.png
+```
+
+PerformanceTest mengukur median lima kali untuk 500 bucket sintetis, termasuk transfer UniFFI, windows dan analyze, tanpa query OS, pemuatan ikon, rendering atau I/O. Hasil debug tidak mewakili semua perangkat.
