@@ -1,7 +1,7 @@
 <resources>
 <string name="app_name">KETAP.</string>
 <string name="welcome">HP lu\npunya bukti.</string>
-<string name="intro">Lihat aplikasi yang paling lama lu pakai. Datanya tetap di HP.</string>
+<string name="intro">Lu ingatnya cuma buka bentar. HP lu nyatet sampai detiknya.</string>
 <string name="start">Buka rekap gue →</string>
 <string name="demo">Coba contoh</string>
 <string name="stamp">CONTOH</string>
@@ -28,28 +28,28 @@
 <string name="hidden">Pilih minimal satu aplikasi.</string>
 <string name="alias">Aplikasi %1$d</string>
 <string name="story">Lihat cerita →</string>
-<string name="tone">Nada pedas</string>
-<string name="soft">Nada santai</string>
+<string name="tone">Pedas</string>
+<string name="soft">Santai</string>
 <string name="period">Waktu lu ke mana?</string>
 <string name="sum">Total durasi aplikasi pilihan. Waktu antarapp bisa tumpang tindih.</string>
 <string name="top">Paling lama</string>
-<string name="rank">Barisan teratas</string>
+<string name="rank">Penghuni tetap layar lu.</string>
 <string name="duel">Adu durasi</string>
-<string name="closing">Struk selesai.</string>
+<string name="closing">Dan ternyata…</string>
 <string name="tie">Sama kuat. Persis imbang.</string>
 <string name="tie_hot">Dua-duanya ogah ngalah.</string>
-<string name="long_time">Niatnya sebentar. Ternyata betah.</string>
-<string name="long_hot">Sebentar versi lu lumayan panjang.</string>
+<string name="long_time">Dua jam lewat. Betah juga, ya.</string>
+<string name="long_hot">“Bentar” lu udah layak tayang di bioskop.</string>
 <string name="major">Lebih dari separuh waktu pilihan lu.</string>
 <string name="major_hot">Ini aplikasi apa rumah kedua?</string>
-<string name="mix">Waktunya terbagi ke beberapa tempat.</string>
-<string name="mix_hot">Jadwal pindah aplikasi padat juga.</string>
+<string name="mix">Waktu lu kebagi. Semua kebagian panggung.</string>
+<string name="mix_hot">Satu layar, banyak yang rebutan jam tayang.</string>
 <string name="next">Lanjut →</string>
 <string name="again">Putar ulang</string>
 <string name="edit">Ubah pilihan</string>
 <string name="make">Buat poster →</string>
 <string name="select">Yang boleh muncul</string>
-<string name="consent">Poster memuat nama dan durasi pilihan di bawah, periode, serta komentar. Maksimal lima aplikasi.</string>
+<string name="consent">Centang yang boleh ikut naik Story. Nama, ikon, dan durasinya bakal kelihatan. Maksimal lima, sisanya aman di HP.</string>
 <string name="preview">Pratinjau PNG</string>
 <string name="share">Bagikan PNG ↗</string>
 <string name="share_title">Bagikan struk</string>
@@ -58,7 +58,7 @@
 <string name="tiny">Di bawah 1 detik</string>
 <string name="percent">%1$.1f%% dari total durasi pilihan</string>
 <string name="position">%1$02d / %2$02d</string>
-<string name="receipt">STRUK DIGITAL   /   OFFLINE</string>
+<string name="receipt">STRUK WAKTU</string>
 <string name="debug">Diagnostik lokal</string>
 <string name="details">Akses %1$s • Event 24 j %2$s\nPermintaan %3$s</string>
 <string name="records">%1$s • %2$d baris\n%3$s</string>
@@ -66,4 +66,20 @@
 <item>Kamera Saku</item><item>Ruang Musik</item><item>Kabar Kota</item>
 <item>Jurnal Perjalanan dan Catatan Harian Nusantara</item><item>Petak Kata</item><item>Cuaca</item>
 </string-array>
+<string name="solo">Satu nama, satu panggung.</string>
+<string name="solo_hot">Menang telak. Lawannya nggak lu undang.</string>
+<string name="close">Beda tipis. Nyaris berbagi podium.</string>
+<string name="close_hot">Senggol dikit, posisi bisa tukeran.</string>
+<string name="gap">Selisihnya %1$s.</string>
+<string name="gap_hot">Jarak aman? Cuma %1$s.</string>
+<string name="count">Dari %1$d aplikasi pilihan lu</string>
+<string name="count_hot">%1$d aplikasi masuk struk. Siapa yang paling betah?</string>
+<string name="rank_hot">Nah, ini rombongan yang bikin “bentar” jadi panjang.</string>
+<string name="rank_soft">Urut dari yang paling lama nemenin lu.</string>
+<string name="punch">“Cuma sebentar”, katanya.</string>
+<string name="recap_soft">%1$s dapat jatah %2$s.</string>
+<string name="recap_hot">%1$s, lu bayar sewa layar nggak? Udah %2$s, lho.</string>
+<string name="tone_label">Mau dibacain gaya apa?</string>
+<string name="tag">BUKTI NO. %1$02d</string>
+<string name="total">TOTAL DURASI PILIHAN</string>
 </resources>

@@ -27,39 +27,58 @@ class LayoutTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             for ((width, height, scale) in
                 listOf(Triple(360, 800, 1.5f), Triple(390, 844, 1f), Triple(500, 960, 1f))) {
-                scenario.onActivity { activity ->
-                    val model = ViewModelProvider(activity)[RecapModel::class.java]
-                    val data = DemoSource.read(activity)
-                    val state =
-                        State(
-                            page = Page.Story,
-                            demo = true,
-                            data = data,
-                            recap = windows(data.rows).single(),
-                            scene = 1,
-                        )
-                    activity.setContent {
-                        CompositionLocalProvider(
-                            LocalDensity provides Density(2f, scale),
-                            LocalContentColor provides Paper,
-                        ) {
-                            MaterialTheme(
-                                colorScheme = darkColorScheme(primary = Lime, onPrimary = Ink)
+                val scenes = if (width == 390) listOf(1, 3, 4, 5) else listOf(1)
+                for (scene in scenes) {
+                    scenario.onActivity { activity ->
+                        val model = ViewModelProvider(activity)[RecapModel::class.java]
+                        val data = DemoSource.read(activity)
+                        val story =
+                            State(
+                                page = Page.Story,
+                                demo = true,
+                                data = data,
+                                recap = windows(data.rows).single(),
+                                scene = scene,
+                                spicy = true,
+                            )
+                        val state =
+                            if (scene == 5) {
+                                val pair = windows(data.rows.take(2)).single()
+                                story.copy(
+                                    page = Page.Preview,
+                                    options = listOf(pair),
+                                    export = pair.ordered.map { it.id }.toSet(),
+                                    bitmap =
+                                        render(
+                                            activity,
+                                            posterData(activity, pair, data, true, true),
+                                        ),
+                                )
+                            } else story
+                        activity.setContent {
+                            CompositionLocalProvider(
+                                LocalDensity provides Density(2f, scale),
+                                LocalContentColor provides Paper,
                             ) {
-                                Box(Modifier.requiredSize(width.dp, height.dp)) {
-                                    Screen(state, model)
+                                MaterialTheme(
+                                    colorScheme = darkColorScheme(primary = Lime, onPrimary = Ink)
+                                ) {
+                                    Box(Modifier.requiredSize(width.dp, height.dp)) {
+                                        Screen(state, model)
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                Thread.sleep(1200)
-                scenario.onActivity { activity ->
-                    val root = activity.findViewById<ViewGroup>(android.R.id.content)
-                    val image = root.drawToBitmap()
-                    File(activity.cacheDir, "demo-$width.png").outputStream().use {
-                        check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+                    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                    Thread.sleep(1200)
+                    scenario.onActivity { activity ->
+                        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+                        val image = root.drawToBitmap()
+                        val suffix = if (scene == 1) "" else "-$scene"
+                        File(activity.cacheDir, "demo-$width$suffix.png").outputStream().use {
+                            check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+                        }
                     }
                 }
             }

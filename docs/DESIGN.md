@@ -9,3 +9,6 @@ Konsep visual berupa satu struk yang keluar dari celah gelap. Gunakan kertas gad
 
 ## Poster piksel
 Kanvas 1080 × 1920. Isi penting di x 80–1000 dan y 230–1690. Brand dan periode y 230–410, juara y 430–780, maksimal lima baris y 800–1370, penutup dan status cakupan y 1390–1690. Pakai ukuran teks berbasis piksel untuk hasil konsisten, ukur lebar sebelum menggambar. Render gambar sekali, gunakan bitmap yang sama untuk preview dan PNG. Sediakan teks alternatif di UI. Demo wajib bertanda CONTOH permanen. Jangan pakai barcode berisi data pengguna.
+
+## Revisi struk dan ikon
+Maskot struk bergambar tangan muncul di beranda, penutup dan kaki poster. Stempel miring memakai lime atau lavender. Ikon di samping label bersifat dekoratif untuk TalkBack. Sumber nyata meraster ikon lokal ke 144 px, dengan simbol generik jika pemuatan gagal. Enam piktogram Canvas khusus contoh tidak dipakai untuk mengganti ikon aplikasi nyata.

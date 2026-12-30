@@ -15,3 +15,5 @@ adb exec-out run-as id.naidra.ketap cat cache/demo-360.png > /tmp/demo-360.png
 ```
 
 PerformanceTest mengukur median lima kali untuk 500 bucket sintetis, termasuk transfer UniFFI, windows dan analyze, tanpa query OS, pemuatan ikon, rendering atau I/O. Hasil debug tidak mewakili semua perangkat.
+
+Pada lebar 390 dp, LayoutTest juga merender duel, penutup Pedas dan pratinjau dua aplikasi. File tambahan di cache bernama demo-390-3.png, demo-390-4.png dan demo-390-5.png. ExportTest memeriksa bahwa ikon aplikasi yang disembunyikan tidak ikut ke model poster dan perubahan nada mempertahankan baris.

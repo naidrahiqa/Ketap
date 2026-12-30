@@ -15,3 +15,5 @@ Fixture memadatkan baris sebagai [id,start_ms,end_ms,foreground_ms,grain]. Field
 
 ## Implementasi MVP
 windows mengembalikan pilihan rentang observasi valid per grain, terpanjang dahulu, lalu akhir terbaru dan grain terinci untuk batas identik. Rentang tanpa hasil valid dilewati. analyze menghitung ulang dari whitelist. Kotlin menyimpan hasil mentah pilihan hanya untuk editor. Field waktu start, end, ms dan sum selalu i64 milidetik. Coverage konstan available karena sumber tidak memberi bukti kontinuitas. Tidak ada input yang mengaktifkan klaim tahunan. Entry.percent memakai penyebut sum dan duel adalah bagian aplikasi pertama terhadap jumlah dua teratas.
+
+Recap.gap_ms adalah i64 milidetik. Tampilkan hanya jika ada dua entri atau lebih. Kunci solo dan close dijelaskan di ANALYTICS.md.

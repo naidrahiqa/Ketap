@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.*
@@ -25,7 +26,6 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uniffi.ketap.*
 
@@ -173,20 +173,80 @@ fun Screen(s: State, m: RecapModel) {
                 s.message?.let { Text(str(it), color = Lavender) }
                 when (s.page) {
                     Page.Home -> {
-                        Title(str(R.string.welcome), 48)
-                        Text(str(R.string.intro), fontSize = 18.sp)
-                        Receipt {
-                            Text(str(R.string.receipt), fontFamily = mono)
-                            HorizontalDivider(color = Ink)
-                            Text(
-                                str(R.string.stamp),
-                                Modifier.background(Lavender).padding(5.dp),
-                                fontFamily = mono,
-                            )
-                            val demo = remember { DemoSource.read(c) }
-                            val row = demo.rows.first()
-                            Title(demo.apps.getValue(row.id).label, 24)
-                            Duration(row.ms, 29)
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val compact = maxWidth < 350.dp * LocalDensity.current.fontScale
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Box(Modifier.fillMaxWidth()) {
+                                    Column {
+                                        Title(str(R.string.welcome), 48)
+                                        Canvas(Modifier.width(204.dp).height(12.dp)) {
+                                            drawPath(
+                                                Path().apply {
+                                                    moveTo(0f, size.height * .7f)
+                                                    quadraticTo(
+                                                        size.width * .45f,
+                                                        -size.height * .4f,
+                                                        size.width,
+                                                        size.height * .35f,
+                                                    )
+                                                    quadraticTo(
+                                                        size.width * .55f,
+                                                        size.height * .35f,
+                                                        0f,
+                                                        size.height,
+                                                    )
+                                                },
+                                                Lime,
+                                            )
+                                        }
+                                    }
+                                    if (!compact)
+                                        Box(Modifier.align(Alignment.TopEnd)) { Mascot(88) }
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(str(R.string.intro), Modifier.weight(1f), fontSize = 18.sp)
+                                    if (compact) Mascot(74)
+                                }
+                            }
+                        }
+                        Box(Modifier.padding(vertical = 6.dp).rotate(-1.5f)) {
+                            Receipt {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        str(R.string.receipt),
+                                        Modifier.weight(1f),
+                                        fontFamily = mono,
+                                    )
+                                    Text(
+                                        str(R.string.stamp),
+                                        Modifier.rotate(6f)
+                                            .border(2.dp, Ink)
+                                            .background(Lavender)
+                                            .padding(5.dp),
+                                        fontFamily = mono,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                                HorizontalDivider(color = Ink)
+                                val demo = remember { DemoSource.read(c) }
+                                val row = demo.rows.first()
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Badge(demo.apps.getValue(row.id), 54)
+                                    Column {
+                                        Title(demo.apps.getValue(row.id).label, 21)
+                                        Duration(row.ms, 21)
+                                    }
+                                }
+                                Text(
+                                    str(R.string.punch),
+                                    Modifier.rotate(-2f).background(Lime).padding(5.dp),
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
                         Action(R.string.start) { m.read(false) }
                         Action(R.string.demo, false) { m.read(true) }
@@ -294,8 +354,27 @@ fun Selection(s: State, m: RecapModel) {
         }
     } else Text(dates(range.start, range.end, data.zone), fontFamily = mono)
     if (!poster) {
-        Action(if (s.spicy) R.string.tone else R.string.soft, false) {
-            m.update(s.copy(spicy = !s.spicy))
+        Text(str(R.string.tone_label))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(false, true).forEach { hot ->
+                FilterChip(
+                    s.spicy == hot,
+                    { m.update(s.copy(spicy = hot)) },
+                    {
+                        Text(
+                            str(if (hot) R.string.tone else R.string.soft),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = cut,
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = if (hot) Lavender else Lime,
+                            selectedLabelColor = Ink,
+                        ),
+                )
+            }
         }
         Title(str(R.string.choose), 22)
     }
@@ -333,19 +412,7 @@ fun Selection(s: State, m: RecapModel) {
                     },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val icon = app.icon
-                    if (icon != null)
-                        Image(
-                            remember(icon) { icon.toBitmap(96, 96).asImageBitmap() },
-                            null,
-                            Modifier.size(36.dp),
-                        )
-                    else
-                        Text(
-                            app.label.take(1),
-                            Modifier.background(Lavender).padding(8.dp),
-                            fontWeight = FontWeight.Black,
-                        )
+                    Badge(app, 40)
                     Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                         Text(
                             app.label,
@@ -391,7 +458,19 @@ fun Story(s: State, m: RecapModel) {
             Spacer(Modifier.weight(1f).height(5.dp).background(if (i <= s.scene) Lime else Paper))
         }
     }
-    Text(str(R.string.position, s.scene + 1, s.scenes.size), fontFamily = mono)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            str(R.string.tag, s.scene + 1),
+            Modifier.rotate(-3f)
+                .background(if (scene == R.string.duel) Lavender else Lime)
+                .padding(6.dp),
+            Ink,
+            fontFamily = mono,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(str(R.string.position, s.scene + 1, s.scenes.size), fontFamily = mono)
+    }
     Title(str(if (scene == R.string.top && r.tied) R.string.tie else scene), 38)
     Receipt {
         Text(dates(r.start, r.end, data.zone), fontFamily = mono)
@@ -401,13 +480,19 @@ fun Story(s: State, m: RecapModel) {
             R.string.period,
             R.string.top -> {
                 if (scene == R.string.top) {
-                    Title(
-                        r.ordered
-                            .takeWhile { it.ms == top.ms }
-                            .joinToString(" + ") { data.apps.getValue(it.id).label }
+                    val leaders = r.ordered.takeWhile { it.ms == top.ms }
+                    leaders.forEach { Headliner(data.apps.getValue(it.id), 62) }
+                    if (!r.tied) Text(str(R.string.percent, top.percent))
+                } else {
+                    Text(
+                        str(if (s.spicy) R.string.count_hot else R.string.count, r.ordered.size),
+                        fontWeight = FontWeight.Bold,
                     )
-                    Text(str(R.string.percent, top.percent))
-                } else Text(str(R.string.sum))
+                    Row(horizontalArrangement = Arrangement.spacedBy((-5).dp)) {
+                        r.ordered.take(5).forEach { Badge(data.apps.getValue(it.id), 42) }
+                    }
+                    Text(str(R.string.sum))
+                }
                 val spoken = c.duration(amount, true)
                 Text(
                     c.duration((amount.toDouble() * counter.value).toLong()),
@@ -418,15 +503,27 @@ fun Story(s: State, m: RecapModel) {
                     fontWeight = FontWeight.Black,
                 )
             }
-            R.string.rank ->
+            R.string.rank -> {
+                Text(
+                    str(if (s.spicy) R.string.rank_hot else R.string.rank_soft),
+                    fontStyle = FontStyle.Italic,
+                )
                 r.ordered.take(5).forEachIndexed { i, e ->
                     val alpha = remember { Animatable(0f) }
                     LaunchedEffect(i) { alpha.animateTo(1f, tween(220, i * 65)) }
-                    Column(Modifier.graphicsLayer { this.alpha = alpha.value }) {
-                        Title(data.apps.getValue(e.id).label, 22)
-                        Duration(e.ms)
+                    Row(
+                        Modifier.graphicsLayer { this.alpha = alpha.value },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Badge(data.apps.getValue(e.id), 42)
+                        Column {
+                            Title(data.apps.getValue(e.id).label, 21)
+                            Duration(e.ms)
+                        }
                     }
                 }
+            }
             R.string.duel -> {
                 Row(Modifier.fillMaxWidth().height(24.dp)) {
                     Spacer(
@@ -446,13 +543,43 @@ fun Story(s: State, m: RecapModel) {
                             .background(if (i == 0) Lime else Lavender)
                             .padding(12.dp)
                     ) {
-                        Title(data.apps.getValue(e.id).label, 22)
+                        Headliner(data.apps.getValue(e.id), 44)
                         Duration(e.ms)
                     }
                 }
-                if (r.tied) Text(str(R.string.tie))
+                Text(
+                    if (r.tied) str(line("tie", s.spicy))
+                    else str(if (s.spicy) R.string.gap_hot else R.string.gap, c.duration(r.gapMs)),
+                    fontWeight = FontWeight.Bold,
+                )
             }
-            else -> Title(str(line(r.narrative, s.spicy)))
+            else -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Mascot(86)
+                    Text(
+                        str(line(r.narrative, s.spicy)),
+                        Modifier.weight(1f),
+                        fontSize = 23.sp,
+                        lineHeight = 26.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                }
+                if (!r.tied) {
+                    val app = data.apps.getValue(top.id)
+                    Badge(app, 50)
+                    Text(
+                        str(
+                            if (s.spicy) R.string.recap_hot else R.string.recap_soft,
+                            app.label,
+                            c.duration(top.ms),
+                        ),
+                        fontSize = 19.sp,
+                    )
+                } else
+                    r.ordered
+                        .takeWhile { it.ms == top.ms }
+                        .forEach { Headliner(data.apps.getValue(it.id), 38) }
+            }
         }
     }
     val last = s.scene == s.scenes.lastIndex

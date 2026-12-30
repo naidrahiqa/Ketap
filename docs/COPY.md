@@ -15,3 +15,5 @@
 | tied | Sama kuat. Waktunya persis imbang. |
 
 Santai memakai angka dan observasi. Pedas boleh bercanda soal waktu, misalnya “Sebentar versi lu lumayan panjang.” Jangan menyimpulkan kecanduan, hubungan, agama, keuangan atau isi percakapan. Simpan kunci templat di Rust dan interpolasi nilai di resources Kotlin. Tampilkan tanggal lintas tahun dengan kedua tahun dan zona aktual. Gunakan “2 j 51 m 32 d” di ruang sempit dan bacakan “2 jam 51 menit 32 detik”.
+
+Santai dan Pedas kini dipilih secara eksplisit. Jumlah aplikasi, selisih duel, dan penutup mengikuti hasil pilihan. Jika seri, hindari menyebut juara tunggal. Jika hanya satu aplikasi, hindari membandingkan dengan peserta yang tidak ada. Poster mengulang pemilihan komentar berdasarkan isi ekspor saja.

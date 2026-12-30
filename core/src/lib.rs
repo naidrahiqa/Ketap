@@ -33,6 +33,7 @@ pub struct Recap {
     pub end: i64,
     pub narrative: String,
     pub duel: f32,
+    pub gap_ms: i64,
     pub tied: bool,
 }
 #[derive(Debug, thiserror::Error, uniffi::Error)]
@@ -103,6 +104,10 @@ pub fn analyze(
     let tied = top == second;
     let narrative = if tied {
         "tie"
+    } else if second == 0 {
+        "solo"
+    } else if top - second <= top / 20 {
+        "close"
     } else if top >= 7200000 {
         "long"
     } else if top > sum / 2 {
@@ -118,6 +123,7 @@ pub fn analyze(
         start,
         end,
         narrative,
+        gap_ms: top - second,
         duel: top as f32 / (top + second) as f32,
         tied,
     })
@@ -227,5 +233,29 @@ mod tests {
         assert_eq!(pair.ordered[0].id, "A");
         assert_eq!(pair.ordered[0].percent, 50.);
         assert_eq!(pair.duel, 0.5);
+    }
+
+    #[test]
+    fn close_finish_is_private_to_selection() {
+        let rows: Vec<_> = [1000, 960]
+            .into_iter()
+            .enumerate()
+            .map(|(i, ms)| Bucket {
+                id: i.to_string(),
+                start: 0,
+                end: 5000,
+                ms,
+                grain: Grain::Daily,
+            })
+            .collect();
+        let pair = windows(rows.clone());
+        assert_eq!(pair[0].gap_ms, 40);
+        assert_eq!(pair[0].narrative, "close");
+        assert_eq!(
+            analyze(rows, vec!["1".into()], Grain::Daily, 0, 5000)
+                .unwrap()
+                .narrative,
+            "solo"
+        );
     }
 }

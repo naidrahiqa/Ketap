@@ -2,14 +2,17 @@ package id.naidra.ketap
 
 import android.app.usage.UsageStatsManager
 import android.content.Context
-import android.graphics.drawable.Drawable
+import android.graphics.Bitmap
+import androidx.core.graphics.drawable.toBitmap
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.ensureActive
 import uniffi.ketap.*
 
-data class Identity(val label: String, val icon: Drawable? = null, val known: Boolean = true)
+private val fallbackIcon by lazy { pictogram(-1) }
+
+data class Identity(val label: String, val icon: Bitmap = fallbackIcon, val known: Boolean = true)
 
 data class Snapshot(
     val rows: List<Bucket>,
@@ -28,7 +31,7 @@ object DemoSource {
         val apps =
             c.resources
                 .getStringArray(R.array.demoApps)
-                .mapIndexed { i, name -> i.toString() to Identity(name) }
+                .mapIndexed { i, name -> i.toString() to Identity(name, pictogram(i)) }
                 .toMap()
         val rows =
             listOf(10292000L, 8030000, 6010000, 3250000, 1200000, 180000).mapIndexed { i, ms ->
@@ -68,7 +71,11 @@ class AndroidUsageSource(private val context: Context) {
                                             .replace(Regex("[\\p{C}\\s]+"), " ")
                                             .trim()
                                     require(label.isNotBlank() && label != row.packageName)
-                                    Identity(label, info.loadIcon(pm))
+                                    Identity(
+                                        label,
+                                        runCatching { info.loadIcon(pm).toBitmap(144, 144) }
+                                            .getOrElse { fallbackIcon },
+                                    )
                                 }
                                 .getOrElse {
                                     Identity(

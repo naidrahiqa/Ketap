@@ -31,7 +31,10 @@ cargo test --manifest-path core/Cargo.toml
 ```
 
 ## Tampilan demo di perangkat API 36
-Cuplikan konten dari layar 1080 × 2400, diperkecil dan dipotong di area bilah sistem.
+Beranda, pilihan, periode dan ranking berasal dari layar 1080 × 2400. Duel, penutup dan poster dirender oleh LayoutTest di perangkat yang sama pada 390 × 844 dp. Semua gambar memakai data contoh.
 
-<img src="docs/screens/home.png" alt="Beranda KETAP" width="230"> <img src="docs/screens/period.png" alt="Ringkasan durasi contoh" width="230"> <img src="docs/screens/duel.png" alt="Duel contoh" width="230">
-<img src="docs/screens/preview.png" alt="Poster contoh dua aplikasi" width="230">
+<img src="docs/screens/home.png" alt="Beranda" width="230"> <img src="docs/screens/review.png" alt="Pilihan aplikasi" width="230"> <img src="docs/screens/period.png" alt="Periode" width="230">
+
+<img src="docs/screens/rank.png" alt="Peringkat" width="230"> <img src="docs/screens/duel.png" alt="Duel" width="230"> <img src="docs/screens/closing.png" alt="Penutup" width="230">
+
+<img src="docs/screens/preview.png" alt="Pratinjau" width="230">
