@@ -15,3 +15,6 @@ Rotasi mempertahankan posisi dan seleksi dalam ViewModel. Setelah proses mati, m
 
 ## Urutan cerita
 Satu app → periode, juara, penutup. Dua app → tambah duel setelah juara. Tiga atau lebih → sisipkan ranking sebelum duel. Seri menampilkan durasi sama tanpa pemenang tunggal. Story tetap privat. Saat S5 dipilih ulang, buat ringkasan baru khusus poster. Tombol aksesibilitas menyediakan alternatif gesture.
+
+## Kontrol MVP
+Ketuk nada aktif untuk berganti Santai/Pedas. Pilihan periode hanya muncul jika ada lebih dari satu rentang valid. S5 membatasi lima aplikasi agar tiap pilihan terlihat pada PNG. Ubah pilihan atau periode untuk membatalkan hasil lama. Diagnostik di akhir tinjauan debug menampilkan jumlah bucket dan batas per interval, ketersediaan event 24 jam terakhir, serta durasi teratas periode aktif.

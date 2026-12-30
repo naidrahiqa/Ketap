@@ -1,1 +1,69 @@
-<resources><string name="app_name">KETAP.</string><string name="welcome">HP lu punya bukti.</string></resources>
+<resources>
+<string name="app_name">KETAP.</string>
+<string name="welcome">HP lu\npunya bukti.</string>
+<string name="intro">Lihat aplikasi yang paling lama lu pakai. Datanya tetap di HP.</string>
+<string name="start">Buka rekap gue →</string>
+<string name="demo">Coba contoh</string>
+<string name="stamp">CONTOH</string>
+<string name="info">Privasi &amp; tentang KETAP</string>
+<string name="privacy">KETAP merangkum waktu aplikasi di latar depan. Tanpa akun, internet, atau pelacak. Riwayat hanya diproses di memori.\n\nPNG yang lu bagikan disimpan sementara di cache dan dibersihkan saat aplikasi dibuka lagi setelah 24 jam. Salinan di aplikasi penerima ada di luar kendali KETAP.</string>
+<string name="permission">Izinkan akses penggunaan</string>
+<string name="explain">KETAP membaca nama aplikasi dan durasi pemakaian yang disimpan Android. Pilih KETAP di Pengaturan dan aktifkan akses. Lu bisa cabut kapan aja di sana.</string>
+<string name="settings">Buka pengaturan ↗</string>
+<string name="revoked">Akses dimatikan. Rekap lokal sudah ditutup.</string>
+<string name="locked">Buka kunci HP dulu, lalu coba lagi.</string>
+<string name="failure">Android gagal membaca statistik. Coba lagi.</string>
+<string name="zone">Zona waktu berubah. Baca ulang periode.</string>
+<string name="native_error">Mesin rekap gagal dimuat. Periksa instalasi KETAP.</string>
+<string name="empty">Belum ada durasi yang bisa dirangkum.</string>
+<string name="export_error">Gambar gagal diproses. Pilihan lu masih ada.</string>
+<string name="retry">Coba lagi</string>
+<string name="reading">Membaca data lokal…</string>
+<string name="home">Ke awal</string>
+<string name="back">← Kembali</string>
+<string name="review">Cek struk lu.</string>
+<string name="coverage">Data tersedia • Riwayat bisa terputus. Setahun penuh belum terverifikasi.</string>
+<string name="partial">CAKUPAN PARSIAL</string>
+<string name="choose">Pilih aplikasi untuk cerita</string>
+<string name="hidden">Pilih minimal satu aplikasi.</string>
+<string name="alias">Aplikasi %1$d</string>
+<string name="story">Lihat cerita →</string>
+<string name="tone">Nada pedas</string>
+<string name="soft">Nada santai</string>
+<string name="period">Waktu lu ke mana?</string>
+<string name="sum">Total durasi aplikasi pilihan. Waktu antarapp bisa tumpang tindih.</string>
+<string name="top">Paling lama</string>
+<string name="rank">Barisan teratas</string>
+<string name="duel">Adu durasi</string>
+<string name="closing">Struk selesai.</string>
+<string name="tie">Sama kuat. Persis imbang.</string>
+<string name="tie_hot">Dua-duanya ogah ngalah.</string>
+<string name="long_time">Niatnya sebentar. Ternyata betah.</string>
+<string name="long_hot">Sebentar versi lu lumayan panjang.</string>
+<string name="major">Lebih dari separuh waktu pilihan lu.</string>
+<string name="major_hot">Ini aplikasi apa rumah kedua?</string>
+<string name="mix">Waktunya terbagi ke beberapa tempat.</string>
+<string name="mix_hot">Jadwal pindah aplikasi padat juga.</string>
+<string name="next">Lanjut →</string>
+<string name="again">Putar ulang</string>
+<string name="edit">Ubah pilihan</string>
+<string name="make">Buat poster →</string>
+<string name="select">Yang boleh muncul</string>
+<string name="consent">Poster memuat nama dan durasi pilihan di bawah, periode, serta komentar. Maksimal lima aplikasi.</string>
+<string name="preview">Pratinjau PNG</string>
+<string name="share">Bagikan PNG ↗</string>
+<string name="share_title">Bagikan struk</string>
+<string name="duration">%1$d\u00a0j %2$d\u00a0m %3$d\u00a0d</string>
+<string name="spoken">%1$d jam %2$d menit %3$d detik</string>
+<string name="tiny">Di bawah 1 detik</string>
+<string name="percent">%1$.1f%% dari total durasi pilihan</string>
+<string name="position">%1$02d / %2$02d</string>
+<string name="receipt">STRUK DIGITAL   /   OFFLINE</string>
+<string name="debug">Diagnostik lokal</string>
+<string name="details">Akses %1$s • Event 24 j %2$s\nPermintaan %3$s</string>
+<string name="records">%1$s • %2$d baris\n%3$s</string>
+<string-array name="demoApps">
+<item>Kamera Saku</item><item>Ruang Musik</item><item>Kabar Kota</item>
+<item>Jurnal Perjalanan dan Catatan Harian Nusantara</item><item>Petak Kata</item><item>Cuaca</item>
+</string-array>
+</resources>

@@ -1,0 +1,98 @@
+package id.naidra.ketap
+
+import android.app.usage.UsageStatsManager
+import android.content.Context
+import android.graphics.drawable.Drawable
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.ensureActive
+import uniffi.ketap.*
+
+data class Identity(val label: String, val icon: Drawable? = null, val known: Boolean = true)
+
+data class Snapshot(
+    val rows: List<Bucket>,
+    val apps: Map<String, Identity>,
+    val zone: ZoneId,
+    val from: Long,
+    val until: Long,
+    val events: Boolean?,
+)
+
+object DemoSource {
+    fun read(c: Context): Snapshot {
+        val zone = ZoneId.of("Asia/Jakarta")
+        val end = ZonedDateTime.of(2026, 12, 30, 22, 46, 0, 0, zone).toInstant().toEpochMilli()
+        val start = end - 112380000L
+        val apps =
+            c.resources
+                .getStringArray(R.array.demoApps)
+                .mapIndexed { i, name -> i.toString() to Identity(name) }
+                .toMap()
+        val rows =
+            listOf(10292000L, 8030000, 6010000, 3250000, 1200000, 180000).mapIndexed { i, ms ->
+                Bucket(i.toString(), start, end, ms, Grain.DAILY)
+            }
+        return Snapshot(rows, apps, zone, start, end, null)
+    }
+}
+
+class AndroidUsageSource(private val context: Context) {
+    @Suppress("DEPRECATION")
+    suspend fun read(): Snapshot {
+        val now = ZonedDateTime.now()
+        val start =
+            now.minusYears(1).toLocalDate().atStartOfDay(now.zone).toInstant().toEpochMilli()
+        val end = now.toInstant().toEpochMilli()
+        val manager = context.getSystemService(UsageStatsManager::class.java)
+        val pm = context.packageManager
+        val ids = sortedMapOf<String, String>()
+        val apps = mutableMapOf<String, Identity>()
+        val rows = mutableListOf<Bucket>()
+        for (grain in Grain.values()) {
+            coroutineContext.ensureActive()
+            val stats = manager.queryUsageStats(grain.ordinal, start, end) ?: error("query")
+            for (row in stats.sortedBy { it.packageName }) {
+                if (row.packageName == context.packageName) continue
+                val id =
+                    ids.getOrPut(row.packageName) {
+                        val key = (ids.size + 1).toString().padStart(5, '0')
+                        apps[key] =
+                            runCatching {
+                                    val info = pm.getApplicationInfo(row.packageName, 0)
+                                    val label =
+                                        info
+                                            .loadLabel(pm)
+                                            .toString()
+                                            .replace(Regex("[\\p{C}\\s]+"), " ")
+                                            .trim()
+                                    require(label.isNotBlank() && label != row.packageName)
+                                    Identity(label, info.loadIcon(pm))
+                                }
+                                .getOrElse {
+                                    Identity(
+                                        context.getString(R.string.alias, ids.size + 1),
+                                        known = false,
+                                    )
+                                }
+                        key
+                    }
+                rows +=
+                    Bucket(
+                        id,
+                        row.firstTimeStamp,
+                        row.lastTimeStamp,
+                        row.totalTimeInForeground,
+                        grain,
+                    )
+            }
+        }
+        val events =
+            if (BuildConfig.DEBUG)
+                runCatching { manager.queryEvents(end - 86400000L, end)?.hasNextEvent() }
+                    .getOrNull()
+            else null
+        return Snapshot(rows, apps, now.zone, start, end, events)
+    }
+}
