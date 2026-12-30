@@ -1,6 +1,6 @@
 # KETAP. • HP lu punya bukti.
 Repo tujuan [naidrahiqa/Ketap](https://github.com/naidrahiqa/Ketap). Ikuti [alur Git](docs/GIT.md) sebelum mulai. Gunakan checkout yang ada, simpan di root repo.
-Paket spesifikasi 2.1 untuk MVP Android. Belum ada Gradle project atau APK. Mulai di folder yang memuat AGENTS.md. ZIP ini berdiri sendiri. Ekstrak ke folder baru jika versi lama sudah diedit.
+Paket spesifikasi 2.1 untuk MVP Android. Status awal sebelum implementasi tercatat di PROGRESS.md. Mulai di folder yang memuat AGENTS.md. ZIP ini berdiri sendiri. Ekstrak ke folder baru jika versi lama sudah diedit.
 
 ## Mulai di CachyOS
 1. Jalankan `python3 scripts/check.py` dari root. Ini memeriksa paket spesifikasi dan contoh, bukan aplikasi.
@@ -16,3 +16,22 @@ Paket spesifikasi 2.1 untuk MVP Android. Belum ada Gradle project atau APK. Mula
 - [Backlog](docs/BACKLOG.md), [status](PROGRESS.md), [prompt](PROMPT.md) dan empat SKILL.md lokal mengatur sesi coding.
 
 Nama dan namespace masih sementara. Periksa ketersediaan sebelum publikasi. Jangan komit data perangkat. File fixture sintetis aman dipakai saat emulator kosong.
+
+## Aplikasi Android
+Buka **Coba contoh** untuk menjelajah tanpa izin. **Buka rekap gue** menggunakan Akses Penggunaan Android. Tinjau rentang, sembunyikan aplikasi, pilih nada, lalu baca cerita. Pilih hingga lima aplikasi lagi sebelum melihat poster 1080 × 1920. Hanya tombol bagikan yang membuka pemilih Android.
+
+Compose dan ViewModel mengelola sesi. UsageStatsManager membaca empat granularitas. Rust melalui UniFFI memilih satu rentang observasi dan mengurutkan durasi foreground. Rentang bisa berlubang dan beberapa aplikasi bisa aktif bersamaan. Tidak ada klaim waktu layar unik, frekuensi peluncuran atau tahun lengkap. Pemrosesan lokal tanpa akun atau internet. Lihat [privasi](docs/PRIVACY.md).
+
+Ikuti [lingkungan](docs/ENVIRONMENT.md), [build dan instalasi](docs/BUILD.md), [tes](docs/TESTING.md) dan [roadmap](ROADMAP.md).
+
+```sh
+python3 scripts/check.py
+cargo test --manifest-path core/Cargo.toml
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+## Tampilan demo di perangkat API 36
+Cuplikan konten dari layar 1080 × 2400, diperkecil dan dipotong di area bilah sistem.
+
+<img src="docs/screens/home.png" alt="Beranda KETAP" width="230"> <img src="docs/screens/period.png" alt="Ringkasan durasi contoh" width="230"> <img src="docs/screens/duel.png" alt="Duel contoh" width="230">
+<img src="docs/screens/preview.png" alt="Poster contoh dua aplikasi" width="230">

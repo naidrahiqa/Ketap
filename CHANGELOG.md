@@ -2,3 +2,4 @@
 - B01 menambahkan shell Compose, pemeriksaan akses, wrapper Gradle, dan crate Rust.
 - Core Rust memilih satu rentang, memvalidasi bucket dan menghitung ulang dengan whitelist.
 - Android membaca riwayat lokal, membuat cerita dan membagikan PNG opsional dari pilihan terpisah.
+- CI memeriksa Rust, fixture dan Android serta menyimpan artefak debug.

@@ -7,3 +7,5 @@ export ANDROID_HOME=$HOME/Android/Sdk
 export CARGO_BUILD_JOBS=2
 rustup target add aarch64-linux-android
 ```
+
+Build di host menggunakan OpenJDK 21.0.13.1, Gradle 9.6.1, AGP 9.3.1, plugin Compose 2.4.10 dan JNA 5.17.0. Lihat BUILD.md untuk prosedur.
