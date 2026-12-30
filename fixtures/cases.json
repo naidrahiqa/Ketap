@@ -1,0 +1,12 @@
+[
+{"name":"multi","range":[0,112380000],"grain":"yearly","allowed":["A"],"rows":[["A",0,112380000,10292000,"yearly"],["A",0,112380000,10292000,"monthly"],["A",0,112380000,10292000,"weekly"],["A",86400000,112380000,1425000,"daily"]],"expected":[["A",10292000]]},
+{"name":"tie","range":[0,100],"grain":"daily","allowed":["B","A"],"rows":[["B",0,100,5,"daily"],["A",0,100,5,"daily"]],"expected":[["A",5],["B",5]]},
+{"name":"hide","range":[0,100],"grain":"daily","allowed":["B"],"rows":[["A",0,100,60,"daily"],["B",0,100,8,"daily"]],"expected":[["B",8]]},
+{"name":"duplicate","range":[0,100],"grain":"daily","allowed":["A"],"rows":[["A",0,50,5,"daily"],["A",0,50,5,"daily"],["A",50,100,8,"daily"]],"expected":[["A",13]]},
+{"name":"overlap","range":[0,100],"grain":"daily","allowed":["A"],"rows":[["A",0,60,20,"daily"],["A",50,100,5,"daily"]],"expected":"Conflict"},
+{"name":"cut","range":[20,100],"grain":"daily","allowed":["A"],"rows":[["A",0,50,5,"daily"]],"expected":"InvalidRange"},
+{"name":"negative","range":[0,100],"grain":"daily","allowed":["A"],"rows":[["A",0,50,-5,"daily"]],"expected":"InvalidDuration"},
+{"name":"zero","range":[0,100],"grain":"daily","allowed":["A"],"rows":[["A",0,50,0,"daily"]],"expected":"Empty"},
+{"name":"all_hidden","range":[0,100],"grain":"daily","allowed":[],"rows":[["A",0,50,1,"daily"]],"expected":"Empty"},
+{"name":"overflow","range":[0,9223372036854775807],"grain":"yearly","allowed":["A","B"],"rows":[["A",0,9223372036854775807,9223372036854775807,"yearly"],["B",0,10,1,"yearly"]],"expected":"Overflow"}
+]

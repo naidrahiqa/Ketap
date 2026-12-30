@@ -1,0 +1,14 @@
+# Kontrak domain v1
+Spesifikasi record UniFFI berikut memakai nama konseptual. JSON di fixtures adalah vektor uji minimal untuk satu rentang terpilih. Tidak perlu parser JSON di jalur produksi.
+
+| Record | Field dan tipe | Invariant |
+|---|---|---|
+| Bucket | id String, start_ms i64, end_ms i64, foreground_ms i64, grain enum | Waktu epoch ms, start < end, durasi nonnegatif |
+| Request | rows List Bucket, allowed_ids List String, grain enum, start_ms i64, end_ms i64, complete_evidence bool | Rentang satu pilihan, whitelist eksplisit, bukti default false |
+| Entry | id String, duration_ms i64 | Hanya hasil positif |
+| Recap | ordered List Entry, sum_ms i64, start_ms i64, end_ms i64, coverage enum, narrative_key String | Semua hasil yang diizinkan, UI mengambil lima pertama |
+| Error | InvalidRange, InvalidDuration, Conflict, Overflow, Empty | Kode stabil, tanpa label privat |
+
+Grain berisi daily, weekly, monthly atau yearly. Coverage berisi available atau calendar_year. Kotlin menghitung batas kalender berdasarkan zona dan menyimpan zona, sumber demo/real, identitas lokal serta revision di luar bridge. complete_evidence hanya true untuk satu tahun kalender lampau yang terverifikasi sesuai ANALYTICS.md. Jangan mempercayai flag dari input eksternal. Snapshot contoh tidak boleh mengganti data nyata.
+
+Fixture memadatkan baris sebagai [id,start_ms,end_ms,foreground_ms,grain]. Field range memuat dua batas. allowed menjadi allowed_ids. expected berupa pasangan [id,duration_ms] terurut atau nama error. Untuk vektor pendek, angka ms dihitung dari epoch sintetis kecil. Seluruh kasus fixture memiliki complete_evidence false.

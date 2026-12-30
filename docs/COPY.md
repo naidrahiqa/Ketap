@@ -1,0 +1,17 @@
+# Naskah UI
+| Kunci | Teks |
+|---|---|
+| welcome_title | HP lu punya bukti. |
+| welcome_sub | Lihat aplikasi yang paling lama lu pakai. Datanya tetap di HP. |
+| permission | KETAP membaca nama aplikasi dan durasi pemakaian yang disimpan Android. Lu bisa cabut akses kapan aja di Pengaturan. |
+| range_partial | Data yang tersedia cuma mencakup sebagian periode. Ini tanggal yang kebaca. |
+| range_annual | Rekap {tahun} • berdasarkan statistik yang tersedia |
+| empty | Belum ada durasi yang bisa dirangkum. Mau lihat contoh dulu? |
+| locked | Buka kunci HP dulu, lalu coba lagi. |
+| revoked | Akses penggunaan dimatikan. Rekap lokal sudah ditutup. |
+| native_error | Rekap gagal dihitung. Coba lagi atau kembali ke awal. |
+| share_empty | Pilih aplikasi yang boleh muncul di poster. |
+| export_error | Gambar belum berhasil dibuat. Pilihan lu masih ada. |
+| tied | Sama kuat. Waktunya persis imbang. |
+
+Santai memakai angka dan observasi. Pedas boleh bercanda soal waktu, misalnya “Sebentar versi lu lumayan panjang.” Jangan menyimpulkan kecanduan, hubungan, agama, keuangan atau isi percakapan. Simpan kunci templat di Rust dan interpolasi nilai di resources Kotlin. Tampilkan tanggal lintas tahun dengan kedua tahun dan zona aktual. Gunakan “2 j 51 m 32 d” di ruang sempit dan bacakan “2 jam 51 menit 32 detik”.
