@@ -1,0 +1,12 @@
+package id.naidra.ketap
+
+import org.junit.Test
+import org.junit.Assert.assertEquals
+
+class AccessTest {
+    @Test fun accessTransitions() {
+        assertEquals(Access.Locked, accessState(false, true))
+        assertEquals(Access.Denied, accessState(true, false))
+        assertEquals(Access.Granted, accessState(true, true))
+    }
+}
