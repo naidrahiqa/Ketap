@@ -1,4 +1,7 @@
 # Perubahan belum dirilis
+- 0.2.3: metadata label/ikon aplikasi diambil dari query launcher `MAIN/LAUNCHER` sebelum
+  fallback `getApplicationInfo`, sehingga aplikasi hasil download tetap terbaca saat package
+  visibility membatasi `getApplicationInfo`; tetap tanpa `QUERY_ALL_PACKAGES`; `versionCode` 5.
 - Paket final `io.github.naidrahiqa.ketap` (menggantikan namespace sementara `id.naidra.ketap`);
   source, tes, manifest authority FileProvider dan dokumen ikut package baru.
 - 0.2.2: polish UI/UX: chip periode ikut palet brand dan target 48 dp, kode duel masuk struk

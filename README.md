@@ -22,7 +22,7 @@ Buka **Coba contoh** untuk menjelajah tanpa izin. **Buka rekap gue** menggunakan
 
 Compose dan ViewModel mengelola sesi. UsageStatsManager membaca empat granularitas. Rust melalui UniFFI memilih satu rentang observasi, mengurutkan durasi foreground dan menghitung duel teman. Rentang bisa berlubang dan beberapa aplikasi bisa aktif bersamaan. Tidak ada klaim waktu layar unik, frekuensi peluncuran atau tahun lengkap. Pemrosesan lokal tanpa akun atau internet. Lihat [privasi](docs/PRIVACY.md).
 
-Dari pratinjau, pilihan yang sama bisa dibagikan sebagai PNG 1080 × 1920, GIF bergerak 540 × 960 atau teks ringkas. **Duel teman** membuat kode offline berisi periode dan aplikasi yang dipilih; kode teman ditempel manual dan dibandingkan hanya untuk periode yang sama. Versi aplikasi 0.2.2 (`versionCode` 4) tercatat di layar tentang.
+Dari pratinjau, pilihan yang sama bisa dibagikan sebagai PNG 1080 × 1920, GIF bergerak 540 × 960 atau teks ringkas. **Duel teman** membuat kode offline berisi periode dan aplikasi yang dipilih; kode teman ditempel manual dan dibandingkan hanya untuk periode yang sama. Versi aplikasi 0.2.3 (`versionCode` 5) tercatat di layar tentang.
 
 Ikuti [lingkungan](docs/ENVIRONMENT.md), [build dan instalasi](docs/BUILD.md), [tes](docs/TESTING.md) dan [roadmap](ROADMAP.md).
 

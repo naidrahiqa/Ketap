@@ -21,3 +21,5 @@ Santai dan Pedas kini dipilih secara eksplisit. Jumlah aplikasi, selisih duel, d
 0.2 menambah naskah duel teman, ekspor teks/GIF dan varian `_alt` untuk penutup; semua string ada di `res/values/strings.xml`. Varian `_alt` hanya dipilih deterministik dari total menit, tetap tanpa diagnosis atau tebakan isi percakapan. Pesan penolakan kode duel menyebut alasan spesifik: format, periode beda atau campur demo.
 
 Revisi 0.2.1 membuat kosakata lebih gawul: sapaan lu/gue, partikel nih/dong/kok/ya, istilah gas, auto, mepet, bolong-bolong, ngumpulin, dan punchline santai seperti “level maraton” atau “rumah kedua”. Santai tetap berpijak pada angka dan observasi; Pedas boleh nyeletuk soal waktu, layar, dan kebiasaan “bentar”. Batas aman tetap: tanpa hinaan, tanpa diagnosis kecanduan/perilaku, tanpa tebakan isi percakapan atau hubungan, tanpa klaim setahun penuh. Nada izin, privasi, error dan label resmi CAKUPAN PARSIAL tetap jelas.
+
+Revisi 0.2.3 tidak mengubah naskah; memperbaiki pemetaan label/ikon aplikasi agar aplikasi hasil download ikut terdeteksi.

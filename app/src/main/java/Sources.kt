@@ -2,6 +2,9 @@ package io.github.naidrahiqa.ketap
 
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageItemInfo
 import android.graphics.Bitmap
 import androidx.core.graphics.drawable.toBitmap
 import java.time.ZoneId
@@ -11,8 +14,27 @@ import kotlinx.coroutines.ensureActive
 import uniffi.ketap.*
 
 private val fallbackIcon by lazy { pictogram(-1) }
+private val controlSpace = Regex("[\\p{C}\\s]+")
 
 private data class AppMeta(val label: String, val icon: Bitmap)
+
+private fun cleanLabel(raw: CharSequence?, pkg: String): String? {
+    val label = raw?.toString()?.replace(controlSpace, " ")?.trim() ?: return null
+    return label.takeIf { it.isNotBlank() && it != pkg }
+}
+
+@Suppress("DEPRECATION")
+private fun launcherActivities(context: Context): Map<String, ActivityInfo> {
+    val pm = context.packageManager
+    val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    val result = linkedMapOf<String, ActivityInfo>()
+    for (resolve in pm.queryIntentActivities(intent, 0).sortedBy { it.activityInfo?.packageName.orEmpty() }) {
+        val info = resolve.activityInfo ?: continue
+        val pkg = info.packageName
+        if (!pkg.isNullOrBlank() && pkg != context.packageName && pkg !in result) result[pkg] = info
+    }
+    return result
+}
 
 private object MetaCache {
     private val entries =
@@ -71,19 +93,16 @@ class AndroidUsageSource(private val context: Context) {
         val ids = sortedMapOf<String, String>()
         val apps = mutableMapOf<String, Identity>()
         val rows = mutableListOf<Bucket>()
+        val launcher = launcherActivities(context)
         fun meta(pkg: String): AppMeta? {
             MetaCache.get(pkg)?.let {
                 return it
             }
             val loaded =
                 runCatching {
-                        val info = pm.getApplicationInfo(pkg, 0)
-                        val label =
-                            info.loadLabel(pm)
-                                .toString()
-                                .replace(Regex("[\\p{C}\\s]+"), " ")
-                                .trim()
-                        require(label.isNotBlank() && label != pkg)
+                        val info: PackageItemInfo =
+                            launcher[pkg] ?: pm.getApplicationInfo(pkg, 0)
+                        val label = cleanLabel(info.loadLabel(pm), pkg) ?: return@runCatching null
                         AppMeta(
                             label,
                             runCatching { info.loadIcon(pm).toBitmap(144, 144) }
