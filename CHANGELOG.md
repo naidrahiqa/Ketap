@@ -2,6 +2,8 @@
 - 0.2.0: ekspor GIF bergerak 540 × 960, bagikan teks ringkas, duel teman offline lewat kode
   `KETAP-DUEL-1` dengan perbandingan di Rust, varian narasi deterministik, bar ranking di cerita,
   cache label/ikon aplikasi, penanda heading dan ikon dekoratif untuk TalkBack.
+- Perbaikan GIF: transisi ukuran kode LZW kini satu kode lebih lambat (`next > 2^size`) sehingga
+  GIF besar 540 × 960 diterima BitmapFactory dan Pillow; regresi bingkai besar ditambahkan di GifTest.
 - B01 menambahkan shell Compose, pemeriksaan akses, wrapper Gradle, dan crate Rust.
 - Core Rust memilih satu rentang, memvalidasi bucket dan menghitung ulang dengan whitelist.
 - Android membaca riwayat lokal, membuat cerita dan membagikan PNG opsional dari pilihan terpisah.

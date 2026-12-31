@@ -217,7 +217,7 @@ object GifEncoder {
                 if (next < 4096) {
                     dict[key] = next
                     next++
-                    if (next == (1 shl size) && size < 12) size++
+                    if (next > (1 shl size) && size < 12) size++
                 } else {
                     emit(clear, size)
                     dict.clear()

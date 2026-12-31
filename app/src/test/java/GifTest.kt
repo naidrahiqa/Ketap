@@ -60,6 +60,36 @@ class GifTest {
         reader.dispose()
     }
 
+    @Test
+    fun largeFrameCrossesCodeSizeBoundaries() {
+        val width = 540
+        val height = 960
+        val palette =
+            intArrayOf(
+                0xFF141318.toInt(),
+                0xFFFFF8E9.toInt(),
+                0xFFC3FC52.toInt(),
+                0xFFBBA1FF.toInt(),
+            )
+        val frame =
+            IntArray(width * height) { i -> palette[((i / 37) + i * 3) % palette.size] }
+        val bytes = GifEncoder.encode(width, height, listOf(frame), delayCs = 20)
+        val reader = reader(bytes)
+        assertEquals(1, reader.getNumImages(true))
+        val decoded = reader.read(0)
+        assertEquals(width, decoded.width)
+        assertEquals(height, decoded.height)
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val i = y * width + x
+                if (frame[i] != decoded.getRGB(x, y)) {
+                    throw AssertionError("pixel $x,$y expected ${frame[i]} got ${decoded.getRGB(x, y)}")
+                }
+            }
+        }
+        reader.dispose()
+    }
+
     private fun reader(bytes: ByteArray): ImageReader {
         val stream = ImageIO.createImageInputStream(ByteArrayInputStream(bytes))
         val readers = ImageIO.getImageReadersByFormatName("gif")
