@@ -105,6 +105,8 @@
 <string name="duel_lead">Lu unggul %1$s. Gas!</string>
 <string name="duel_behind">Teman unggul %1$s. Balas dong!</string>
 <string name="duel_tie">Imbang. Duel abadi.</string>
+<string name="duel_code_label">KODE DUEL LU</string>
+<string name="error_title">Ada yang macet nih.</string>
 <string name="tie_alt">Buntut-buntut. Nggak ada yang menang.</string>
 <string name="tie_hot_alt">Beda nol. Duel abadi, nggak ada juara.</string>
 <string name="solo_alt">Sendirian di struk, tapi tetep eksis.</string>

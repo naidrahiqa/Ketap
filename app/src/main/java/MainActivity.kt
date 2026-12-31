@@ -92,10 +92,13 @@ fun Action(label: Int, primary: Boolean = true, enabled: Boolean = true, click: 
 }
 
 @Composable
-fun Title(text: String, size: Int = 32) {
+fun Title(text: String, size: Int = 32, live: Boolean = false) {
     Text(
         text,
-        Modifier.semantics { heading() },
+        Modifier.semantics {
+            heading()
+            if (live) liveRegion = LiveRegionMode.Polite
+        },
         fontSize = size.sp,
         lineHeight = (size + 3).sp,
         fontWeight = FontWeight.Black,
@@ -150,6 +153,7 @@ fun Receipt(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun Screen(s: State, m: RecapModel) {
     val c = LocalContext.current
+    val reading = str(R.string.reading)
     BackHandler(s.page != Page.Home) { m.back() }
     Column(
         Modifier.fillMaxSize().background(Ink).safeDrawingPadding().padding(horizontal = gutter)
@@ -175,13 +179,23 @@ fun Screen(s: State, m: RecapModel) {
                     fontFamily = mono,
                 )
         }
-        if (s.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (s.busy)
+            LinearProgressIndicator(
+                Modifier.fillMaxWidth().semantics { contentDescription = reading }
+            )
         key(s.page, s.scene, s.period) {
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                s.message?.let { Text(str(it), color = Lavender) }
+                if (s.page != Page.Error)
+                    s.message?.let {
+                        Text(
+                            str(it),
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            color = Lavender,
+                        )
+                    }
                 when (s.page) {
                     Page.Home -> {
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -288,10 +302,11 @@ fun Screen(s: State, m: RecapModel) {
                         Action(R.string.demo, false) { m.read(true) }
                     }
                     Page.Error -> {
+                        Title(s.message?.let { str(it) } ?: str(R.string.error_title), live = true)
                         Action(R.string.retry) { m.read(s.demo) }
                         Action(R.string.demo, false) { m.read(true) }
                     }
-                    Page.Reading -> Title(str(R.string.reading))
+                    Page.Reading -> Title(str(R.string.reading), live = true)
                     Page.Review,
                     Page.Select -> Selection(s, m)
                     Page.Story -> Story(s, m)
@@ -390,6 +405,15 @@ fun Selection(s: State, m: RecapModel) {
                 i == s.period,
                 { m.period(i) },
                 { Text(dates(r.start, r.end, data.zone), fontFamily = mono) },
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = cut,
+                colors =
+                    FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Lime,
+                        selectedLabelColor = Ink,
+                        containerColor = Ink,
+                        labelColor = Paper,
+                    ),
             )
         }
     } else Text(dates(range.start, range.end, data.zone), fontFamily = mono)
@@ -530,7 +554,7 @@ fun Story(s: State, m: RecapModel) {
         Spacer(Modifier.weight(1f))
         Text(str(R.string.position, s.scene + 1, s.scenes.size), fontFamily = mono)
     }
-    Title(str(if (scene == R.string.top && r.tied) R.string.tie else scene), 38)
+    Title(str(if (scene == R.string.top && r.tied) R.string.tie else scene), 38, live = true)
     Receipt {
         Text(dates(r.start, r.end, data.zone), fontFamily = mono)
         Text(str(R.string.partial), Modifier.background(Lime).padding(4.dp), fontFamily = mono)
@@ -697,7 +721,10 @@ fun Duel(s: State, m: RecapModel) {
         }
     }
     val code = remember(own) { DuelCode.encode(own) }
-    SelectionContainer { Text(code, fontFamily = mono, fontSize = 11.sp) }
+    Receipt {
+        Text(str(R.string.duel_code_label), fontFamily = mono, fontWeight = FontWeight.Bold)
+        SelectionContainer { Text(code, fontFamily = mono, fontSize = 11.sp) }
+    }
     Action(R.string.duel_share_code, false) {
         m.shareCode { text -> shareText(c, R.string.duel_code_title, text) }
     }
@@ -722,7 +749,13 @@ fun Duel(s: State, m: RecapModel) {
     Action(R.string.duel_compare, enabled = s.friendInput.isNotBlank() && !s.busy) {
         m.compareFriend()
     }
-    s.duelError?.let { Text(str(it), color = Lavender) }
+    s.duelError?.let {
+        Text(
+            str(it),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = Lavender,
+        )
+    }
     val friend = s.duelFriend
     val result = s.duel
     if (friend != null && result != null) {

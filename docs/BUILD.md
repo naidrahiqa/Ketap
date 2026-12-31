@@ -11,4 +11,4 @@ Gradle 9.6.1, AGP 9.3.1 dengan Kotlin bawaan, plugin Compose 2.4.10, Material 3 
 
 Task `:app:nativeBuild` menjalankan scripts/native.sh sebelum preBuild. Cargo membangun pustaka host dan CLI UniFFI 0.29.4 untuk menghasilkan Kotlin di app/build/native/java, lalu membangun libketap.so dengan clang NDK untuk app/build/native/jni. JNA 5.17.0 dimuat dari AAR. Gunakan `./gradlew :app:nativeBuild --rerun-tasks` setelah mengganti toolchain.
 
-Versi 0.2.1 (`versionCode` 3) diset di `app/build.gradle.kts`; belum ada konfigurasi signing rilis. Ekspor GIF dan teks tidak menambah izin, dependency atau berkas native baru.
+Versi 0.2.2 (`versionCode` 4) diset di `app/build.gradle.kts`; belum ada konfigurasi signing rilis. Ekspor GIF dan teks tidak menambah izin, dependency atau berkas native baru.
