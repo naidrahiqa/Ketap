@@ -1,4 +1,6 @@
 # Perubahan belum dirilis
+- 0.2.1: naskah cerita, poster, dan UI dibuat lebih gawul (bahasa santai Gen Z, punchline
+  waktu/layar) tanpa diagnosis, tebakan isi chat, atau klaim tahunan; `versionCode` 3.
 - 0.2.0: ekspor GIF bergerak 540 × 960, bagikan teks ringkas, duel teman offline lewat kode
   `KETAP-DUEL-1` dengan perbandingan di Rust, varian narasi deterministik, bar ranking di cerita,
   cache label/ikon aplikasi, penanda heading dan ikon dekoratif untuk TalkBack.
