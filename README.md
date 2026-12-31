@@ -15,7 +15,7 @@ Paket spesifikasi 2.1 untuk MVP Android. Status awal sebelum implementasi tercat
 - [Privasi](docs/PRIVACY.md), [QA](QA.md), [penerimaan](docs/ACCEPTANCE.md) dan [rilis](docs/RELEASE.md) menentukan bukti sebelum distribusi.
 - [Backlog](docs/BACKLOG.md), [status](PROGRESS.md), [prompt](PROMPT.md) dan empat SKILL.md lokal mengatur sesi coding.
 
-Nama dan namespace masih sementara. Periksa ketersediaan sebelum publikasi. Jangan komit data perangkat. File fixture sintetis aman dipakai saat emulator kosong.
+Paket final: `io.github.naidrahiqa.ketap`. Jangan komit data perangkat. File fixture sintetis aman dipakai saat emulator kosong.
 
 ## Aplikasi Android
 Buka **Coba contoh** untuk menjelajah tanpa izin. **Buka rekap gue** menggunakan Akses Penggunaan Android. Tinjau rentang, sembunyikan aplikasi, pilih nada, lalu baca cerita. Pilih hingga lima aplikasi lagi sebelum melihat poster 1080 × 1920. Hanya tombol bagikan yang membuka pemilih Android.

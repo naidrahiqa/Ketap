@@ -3,12 +3,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
 android {
-    namespace="id.naidra.ketap"
+    namespace="io.github.naidrahiqa.ketap"
     compileSdk=36
     defaultConfig {
         testInstrumentationRunner="androidx.test.runner.AndroidJUnitRunner"
         minSdk=26
         targetSdk=36
+        applicationId="io.github.naidrahiqa.ketap"
         versionCode=4
         versionName="0.2.2"
         ndk { abiFilters += "arm64-v8a" }

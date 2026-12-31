@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import java.nio.charset.StandardCharsets
 import java.util.Base64

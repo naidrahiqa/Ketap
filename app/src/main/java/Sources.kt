@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import android.app.usage.UsageStatsManager
 import android.content.Context

@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import android.graphics.BitmapFactory
 import androidx.test.platform.app.InstrumentationRegistry

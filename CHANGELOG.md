@@ -1,4 +1,6 @@
 # Perubahan belum dirilis
+- Paket final `io.github.naidrahiqa.ketap` (menggantikan namespace sementara `id.naidra.ketap`);
+  source, tes, manifest authority FileProvider dan dokumen ikut package baru.
 - 0.2.2: polish UI/UX: chip periode ikut palet brand dan target 48 dp, kode duel masuk struk
   kertas, pesan error jadi judul, live region TalkBack untuk judul/pesan/error, label progress
   loading, `versionCode` 4.

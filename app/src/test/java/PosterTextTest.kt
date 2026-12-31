@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

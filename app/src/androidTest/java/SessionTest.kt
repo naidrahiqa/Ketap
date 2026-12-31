@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario

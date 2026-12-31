@@ -1,4 +1,4 @@
-package id.naidra.ketap
+package io.github.naidrahiqa.ketap
 
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO

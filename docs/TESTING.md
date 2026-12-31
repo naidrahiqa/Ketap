@@ -10,8 +10,8 @@ LayoutTest merender scene juara sintetis dalam kotak Compose 360×800 dp (150%),
 ./gradlew assembleDebug assembleDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w id.naidra.ketap.test/androidx.test.runner.AndroidJUnitRunner
-adb exec-out run-as id.naidra.ketap cat cache/demo-360.png > /tmp/demo-360.png
+adb shell am instrument -w io.github.naidrahiqa.ketap.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as io.github.naidrahiqa.ketap cat cache/demo-360.png > /tmp/demo-360.png
 ```
 
 PerformanceTest mengukur median lima kali untuk 500 bucket sintetis, termasuk transfer UniFFI, windows dan analyze, tanpa query OS, pemuatan ikon, rendering atau I/O. Hasil debug tidak mewakili semua perangkat.
