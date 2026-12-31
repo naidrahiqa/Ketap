@@ -14,6 +14,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -94,11 +95,21 @@ fun Action(label: Int, primary: Boolean = true, enabled: Boolean = true, click: 
 fun Title(text: String, size: Int = 32) {
     Text(
         text,
+        Modifier.semantics { heading() },
         fontSize = size.sp,
         lineHeight = (size + 3).sp,
         fontWeight = FontWeight.Black,
         letterSpacing = (-1).sp,
     )
+}
+
+fun shareText(c: android.content.Context, title: Int, text: String) {
+    val send =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+    c.startActivity(Intent.createChooser(send, c.getString(title)))
 }
 
 @Composable
@@ -174,7 +185,7 @@ fun Screen(s: State, m: RecapModel) {
                 when (s.page) {
                     Page.Home -> {
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
-                            val compact = maxWidth < 350.dp * LocalDensity.current.fontScale
+                            val compact = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.3f
                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 Box(Modifier.fillMaxWidth()) {
                                     Column {
@@ -255,6 +266,11 @@ fun Screen(s: State, m: RecapModel) {
                     Page.Info -> {
                         Title(str(R.string.info))
                         Text(str(R.string.privacy))
+                        Text(
+                            str(R.string.version, BuildConfig.VERSION_NAME),
+                            fontFamily = mono,
+                            fontSize = 14.sp,
+                        )
                     }
                     Page.Permission -> {
                         Title(str(R.string.permission))
@@ -279,6 +295,7 @@ fun Screen(s: State, m: RecapModel) {
                     Page.Review,
                     Page.Select -> Selection(s, m)
                     Page.Story -> Story(s, m)
+                    Page.Duel -> Duel(s, m)
                     Page.Preview -> {
                         val image = s.bitmap!!
                         val range = s.options[s.period]
@@ -310,6 +327,29 @@ fun Screen(s: State, m: RecapModel) {
                                 )
                             }
                         }
+                        Action(
+                            R.string.share_gif,
+                            false,
+                            enabled = !s.busy && s.poster != null,
+                        ) {
+                            m.shareGif { uri ->
+                                val send =
+                                    Intent(Intent.ACTION_SEND).apply {
+                                        type = "image/gif"
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                c.startActivity(
+                                    Intent.createChooser(send, c.getString(R.string.share_title))
+                                )
+                            }
+                        }
+                        Action(R.string.share_text, false) {
+                            m.shareText { text ->
+                                shareText(c, R.string.share_text_title, text)
+                            }
+                        }
+                        Action(R.string.duel_friend, false) { m.openDuel() }
                     }
                     Page.Inspector -> if (BuildConfig.DEBUG) Inspector(s)
                 }
@@ -382,8 +422,27 @@ fun Selection(s: State, m: RecapModel) {
     val toggle: (String) -> Unit = { id ->
         val next = if (id in ids) ids - id else ids + id
         m.update(
-            if (poster) s.copy(export = next, bitmap = null, message = null)
-            else s.copy(selected = next, export = emptySet())
+            if (poster)
+                s.copy(
+                    export = next,
+                    bitmap = null,
+                    poster = null,
+                    card = null,
+                    friendInput = "",
+                    duelFriend = null,
+                    duel = null,
+                    duelError = null,
+                    message = null,
+                )
+            else
+                s.copy(
+                    selected = next,
+                    export = emptySet(),
+                    poster = null,
+                    card = null,
+                    duel = null,
+                    duelError = null,
+                )
         )
     }
     @Composable
@@ -512,14 +571,31 @@ fun Story(s: State, m: RecapModel) {
                     val alpha = remember { Animatable(0f) }
                     LaunchedEffect(i) { alpha.animateTo(1f, tween(220, i * 65)) }
                     Row(
-                        Modifier.graphicsLayer { this.alpha = alpha.value },
+                        Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha.value },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Badge(data.apps.getValue(e.id), 42)
-                        Column {
+                        Column(Modifier.weight(1f)) {
                             Title(data.apps.getValue(e.id).label, 21)
-                            Duration(e.ms)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Duration(e.ms)
+                                Spacer(Modifier.width(10.dp))
+                                Box(
+                                    Modifier.weight(1f).height(8.dp)
+                                        .clearAndSetSemantics {}
+                                        .background(Paper.copy(alpha = .18f))
+                                ) {
+                                    Box(
+                                        Modifier.fillMaxWidth(
+                                                (e.ms.toFloat() / top.ms.coerceAtLeast(1))
+                                                    .coerceIn(.02f, 1f)
+                                            )
+                                            .fillMaxHeight()
+                                            .background(if (s.spicy) Lavender else Lime)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -548,7 +624,7 @@ fun Story(s: State, m: RecapModel) {
                     }
                 }
                 Text(
-                    if (r.tied) str(line("tie", s.spicy))
+                    if (r.tied) str(line("tie", s.spicy, narrativeAlt(r)))
                     else str(if (s.spicy) R.string.gap_hot else R.string.gap, c.duration(r.gapMs)),
                     fontWeight = FontWeight.Bold,
                 )
@@ -557,7 +633,7 @@ fun Story(s: State, m: RecapModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Mascot(86)
                     Text(
-                        str(line(r.narrative, s.spicy)),
+                        str(line(r.narrative, s.spicy, narrativeAlt(r))),
                         Modifier.weight(1f),
                         fontSize = 23.sp,
                         lineHeight = 26.sp,
@@ -591,6 +667,93 @@ fun Story(s: State, m: RecapModel) {
     }
     if (last) Action(R.string.again, false) { m.update(s.copy(scene = 0)) }
     Action(R.string.edit, false) { m.edit() }
+}
+
+@Composable
+fun Duel(s: State, m: RecapModel) {
+    val c = LocalContext.current
+    val own = s.card
+    val data = s.data
+    Title(str(R.string.duel_title))
+    if (own == null || data == null) {
+        Text(str(R.string.duel_none))
+        return
+    }
+    Text(str(R.string.duel_note))
+    Receipt {
+        Text(str(R.string.duel_mine), fontFamily = mono, fontWeight = FontWeight.Bold)
+        Text(dates(own.start, own.end, data.zone), fontFamily = mono)
+        HorizontalDivider(color = Ink)
+        own.rows.forEach { row ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(row.label, Modifier.weight(1f).padding(end = 8.dp), fontWeight = FontWeight.Bold)
+                Text(c.duration(row.ms), fontFamily = mono)
+            }
+        }
+        HorizontalDivider(color = Ink)
+        Row(Modifier.fillMaxWidth()) {
+            Text(str(R.string.duel_total), Modifier.weight(1f), fontFamily = mono)
+            Text(c.duration(own.total), fontFamily = mono, fontWeight = FontWeight.Bold)
+        }
+    }
+    val code = remember(own) { DuelCode.encode(own) }
+    SelectionContainer { Text(code, fontFamily = mono, fontSize = 11.sp) }
+    Action(R.string.duel_share_code, false) {
+        m.shareCode { text -> shareText(c, R.string.duel_code_title, text) }
+    }
+    OutlinedTextField(
+        value = s.friendInput,
+        onValueChange = m::friend,
+        Modifier.fillMaxWidth(),
+        label = { Text(str(R.string.duel_paste)) },
+        minLines = 2,
+        maxLines = 5,
+        colors =
+            OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Lime,
+                unfocusedBorderColor = Paper,
+                focusedLabelColor = Lime,
+                unfocusedLabelColor = Paper,
+                cursorColor = Lime,
+                focusedTextColor = Paper,
+                unfocusedTextColor = Paper,
+            ),
+    )
+    Action(R.string.duel_compare, enabled = s.friendInput.isNotBlank() && !s.busy) {
+        m.compareFriend()
+    }
+    s.duelError?.let { Text(str(it), color = Lavender) }
+    val friend = s.duelFriend
+    val result = s.duel
+    if (friend != null && result != null) {
+        Receipt {
+            Text(str(R.string.duel_result), fontFamily = mono, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth()) {
+                Text(str(R.string.duel_you), Modifier.weight(1f))
+                Text(c.duration(own.total), fontFamily = mono, fontWeight = FontWeight.Bold)
+            }
+            Row(Modifier.fillMaxWidth()) {
+                Text(str(R.string.duel_them), Modifier.weight(1f))
+                Text(c.duration(friend.total), fontFamily = mono, fontWeight = FontWeight.Bold)
+            }
+            HorizontalDivider(color = Ink)
+            val gap = c.duration(kotlin.math.abs(result.deltaMs))
+            val line =
+                when (result.leader) {
+                    VersusLeader.MINE -> str(R.string.duel_lead, gap)
+                    VersusLeader.THEIRS -> str(R.string.duel_behind, gap)
+                    VersusLeader.TIE -> str(R.string.duel_tie)
+                }
+            Text(line, fontWeight = FontWeight.Black)
+            HorizontalDivider(color = Ink)
+            friend.rows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(row.label, Modifier.weight(1f).padding(end = 8.dp), fontWeight = FontWeight.Bold)
+                    Text(c.duration(row.ms), fontFamily = mono)
+                }
+            }
+        }
+    }
 }
 
 @Composable

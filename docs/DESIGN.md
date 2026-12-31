@@ -12,3 +12,5 @@ Kanvas 1080 × 1920. Isi penting di x 80–1000 dan y 230–1690. Brand dan peri
 
 ## Revisi struk dan ikon
 Maskot struk bergambar tangan muncul di beranda, penutup dan kaki poster. Stempel miring memakai lime atau lavender. Ikon di samping label bersifat dekoratif untuk TalkBack. Sumber nyata meraster ikon lokal ke 144 px, dengan simbol generik jika pemuatan gagal. Enam piktogram Canvas khusus contoh tidak dipakai untuk mengganti ikon aplikasi nyata.
+
+Revisi 0.2: baris ranking di cerita menambahkan bar proporsional terhadap juara (dekoratif, tanpa informasi tambahan untuk TalkBack). Layar Duel teman memakai struk kertas untuk kode sendiri, kolom tempel di luar struk, dan struk hasil berisi total dua pihak serta selisih. Judul memakai semantik heading dan ikon dekoratif dibersihkan dari pohon aksesibilitas. Animasi GIF memakai bingkai 540 × 960 dari poster yang sama; PNG tetap 1080 × 1920.

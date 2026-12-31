@@ -20,7 +20,9 @@ Nama dan namespace masih sementara. Periksa ketersediaan sebelum publikasi. Jang
 ## Aplikasi Android
 Buka **Coba contoh** untuk menjelajah tanpa izin. **Buka rekap gue** menggunakan Akses Penggunaan Android. Tinjau rentang, sembunyikan aplikasi, pilih nada, lalu baca cerita. Pilih hingga lima aplikasi lagi sebelum melihat poster 1080 × 1920. Hanya tombol bagikan yang membuka pemilih Android.
 
-Compose dan ViewModel mengelola sesi. UsageStatsManager membaca empat granularitas. Rust melalui UniFFI memilih satu rentang observasi dan mengurutkan durasi foreground. Rentang bisa berlubang dan beberapa aplikasi bisa aktif bersamaan. Tidak ada klaim waktu layar unik, frekuensi peluncuran atau tahun lengkap. Pemrosesan lokal tanpa akun atau internet. Lihat [privasi](docs/PRIVACY.md).
+Compose dan ViewModel mengelola sesi. UsageStatsManager membaca empat granularitas. Rust melalui UniFFI memilih satu rentang observasi, mengurutkan durasi foreground dan menghitung duel teman. Rentang bisa berlubang dan beberapa aplikasi bisa aktif bersamaan. Tidak ada klaim waktu layar unik, frekuensi peluncuran atau tahun lengkap. Pemrosesan lokal tanpa akun atau internet. Lihat [privasi](docs/PRIVACY.md).
+
+Dari pratinjau, pilihan yang sama bisa dibagikan sebagai PNG 1080 × 1920, GIF bergerak 540 × 960 atau teks ringkas. **Duel teman** membuat kode offline berisi periode dan aplikasi yang dipilih; kode teman ditempel manual dan dibandingkan hanya untuk periode yang sama. Versi aplikasi 0.2.0 (`versionCode` 2) tercatat di layar tentang.
 
 Ikuti [lingkungan](docs/ENVIRONMENT.md), [build dan instalasi](docs/BUILD.md), [tes](docs/TESTING.md) dan [roadmap](ROADMAP.md).
 

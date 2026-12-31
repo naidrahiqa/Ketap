@@ -17,3 +17,6 @@ adb exec-out run-as id.naidra.ketap cat cache/demo-360.png > /tmp/demo-360.png
 PerformanceTest mengukur median lima kali untuk 500 bucket sintetis, termasuk transfer UniFFI, windows dan analyze, tanpa query OS, pemuatan ikon, rendering atau I/O. Hasil debug tidak mewakili semua perangkat.
 
 Pada lebar 390 dp, LayoutTest juga merender duel, penutup Pedas dan pratinjau dua aplikasi. File tambahan di cache bernama demo-390-3.png, demo-390-4.png dan demo-390-5.png. ExportTest memeriksa bahwa ikon aplikasi yang disembunyikan tidak ikut ke model poster dan perubahan nada mempertahankan baris.
+
+## Tes 0.2
+Unit test JVM menambah `DuelTest` (round-trip, checksum, validasi kartu), `GifTest` (GIF89a didekode ImageIO, jumlah bingkai, piksel palet tepat, kuantisasi 256 warna deterministik) dan `PosterTextTest` (whitelist, stamp CONTOH, cakupan). `cargo test` menambah uji `versus` untuk pemimpin dan overflow/nilai negatif. ExportTest menguji teks, kartu duel, GIF 540 × 960 dan URI `.gif`; SessionTest menguji alur Duel teman dan penolakan kode rusak lewat native. Semua tes instrumentasi baru masih perlu dijalankan di perangkat/emulator arm64.

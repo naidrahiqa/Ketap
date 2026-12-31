@@ -19,7 +19,16 @@ class ExportTest {
         val poster = posterData(c, redacted, demo, true, false)
         assertTrue(poster.demo)
         assertEquals(listOf(demo.apps.getValue("1").label), poster.rows.map { it.name })
+        assertEquals(8030000L, poster.rows.single().ms)
         assertSame(demo.apps.getValue("1").icon, poster.rows.single().icon)
+        val text = c.posterText(poster)
+        assertTrue(text.contains("CONTOH"))
+        assertTrue(text.contains(demo.apps.getValue("1").label))
+        assertFalse(text.contains(demo.apps.getValue("0").label))
+        assertTrue(text.contains("belum terverifikasi"))
+        val card = duelCard(poster, redacted.start, redacted.end)
+        assertEquals(card, DuelCode.decode(DuelCode.encode(card)))
+        assertFalse(DuelCode.encode(card).contains(demo.apps.getValue("0").label))
         assertFalse(poster.rows.single().icon.sameAs(demo.apps.getValue("0").icon))
         assertEquals(c.duration(8030000), poster.total)
         val spicy = posterData(c, redacted, demo, true, true)
@@ -39,6 +48,20 @@ class ExportTest {
         } finally {
             first.delete()
             next.delete()
+        }
+        val gif = gifBytes(c, poster)
+        assertTrue(String(gif.copyOfRange(0, 6), Charsets.US_ASCII) == "GIF89a")
+        val firstFrame = BitmapFactory.decodeByteArray(gif, 0, gif.size)!!
+        assertEquals(540, firstFrame.width)
+        assertEquals(960, firstFrame.height)
+        val file = newExport(c, "gif")
+        try {
+            val gifUri = saveGifFile(c, poster, file)
+            assertTrue(gifUri.toString().endsWith(".gif"))
+            val decoded = c.contentResolver.openInputStream(gifUri).use { it!!.readBytes() }
+            assertTrue(decoded.contentEquals(gif))
+        } finally {
+            file.delete()
         }
     }
 

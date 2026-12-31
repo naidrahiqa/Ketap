@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,12 +91,20 @@ fun pictogram(index: Int): Bitmap {
 
 @Composable
 fun Badge(app: Identity, size: Int = 44) {
-    Image(app.icon.asImageBitmap(), null, Modifier.size(size.dp))
+    Image(
+        app.icon.asImageBitmap(),
+        null,
+        Modifier.size(size.dp).clearAndSetSemantics {},
+    )
 }
 
 @Composable
 fun Mascot(size: Int) {
-    Image(painterResource(R.drawable.bukti), null, Modifier.size(size.dp))
+    Image(
+        painterResource(R.drawable.bukti),
+        null,
+        Modifier.size(size.dp).clearAndSetSemantics {},
+    )
 }
 
 @Composable

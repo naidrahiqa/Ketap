@@ -19,6 +19,7 @@ enum class Page {
     Story,
     Select,
     Preview,
+    Duel,
     Error,
     Inspector,
 }
@@ -35,6 +36,12 @@ data class State(
     val recap: Recap? = null,
     val scene: Int = 0,
     val bitmap: Bitmap? = null,
+    val poster: Poster? = null,
+    val card: DuelCard? = null,
+    val friendInput: String = "",
+    val duelFriend: DuelCard? = null,
+    val duel: Versus? = null,
+    val duelError: Int? = null,
     val busy: Boolean = false,
     val message: Int? = null,
 ) {
@@ -152,6 +159,12 @@ class RecapModel(private val app: Application) : AndroidViewModel(app) {
             selected = ids.toSet(),
             export = emptySet(),
             bitmap = null,
+            poster = null,
+            card = null,
+            friendInput = "",
+            duelFriend = null,
+            duel = null,
+            duelError = null,
             scene = 0,
             recap = null,
             message = null,
@@ -170,8 +183,14 @@ class RecapModel(private val app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.Default) {
                 val recap = analyze(data.rows, ids.toList(), range.grain, range.start, range.end)
                 if (poster) {
-                    val image = render(app, posterData(app, recap, data, base.demo, base.spicy))
-                    base.copy(page = Page.Preview, bitmap = image)
+                    val model = posterData(app, recap, data, base.demo, base.spicy)
+                    val image = render(app, model)
+                    base.copy(
+                        page = Page.Preview,
+                        bitmap = image,
+                        poster = model,
+                        card = duelCard(model, recap.start, recap.end),
+                    )
                 } else base.copy(page = Page.Story, recap = recap, scene = 0)
             }
         }
@@ -197,11 +216,121 @@ class RecapModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun shareText(send: (String) -> Unit) {
+        if (!check()) return
+        val p = s.poster ?: return
+        send(app.posterText(p))
+    }
+
+    fun shareGif(send: (android.net.Uri) -> Unit) {
+        if (!check() || s.busy) return
+        val p = s.poster ?: return
+        runTask {
+            val file = newExport(app, "gif")
+            var opened = false
+            try {
+                val uri =
+                    withContext(Dispatchers.Default) {
+                        ensureActiveContext()
+                        saveGifFile(app, p, file)
+                    }
+                ensureActiveContext()
+                if (check()) {
+                    send(uri)
+                    opened = true
+                }
+                s
+            } finally {
+                if (!opened) withContext(NonCancellable + Dispatchers.IO) { file.delete() }
+            }
+        }
+    }
+
+    fun openDuel() {
+        if (!check() || s.poster == null || s.card == null) return
+        update(
+            s.copy(
+                page = Page.Duel,
+                friendInput = "",
+                duelFriend = null,
+                duel = null,
+                duelError = null,
+                message = null,
+            )
+        )
+    }
+
+    fun friend(value: String) {
+        current.value =
+            s.copy(
+                friendInput = value.take(2048),
+                duelFriend = null,
+                duel = null,
+                duelError = null,
+            )
+    }
+
+    fun shareCode(send: (String) -> Unit) {
+        if (!check()) return
+        val card = s.card ?: return
+        send(DuelCode.encode(card))
+    }
+
+    fun compareFriend() {
+        if (!check()) return
+        val own = s.card ?: return
+        val theirs = DuelCode.decode(s.friendInput)
+        if (theirs == null) {
+            current.value =
+                s.copy(duel = null, duelFriend = null, duelError = R.string.duel_invalid)
+            return
+        }
+        if (own.demo != theirs.demo) {
+            current.value = s.copy(duel = null, duelFriend = null, duelError = R.string.duel_mixed)
+            return
+        }
+        if (own.start != theirs.start || own.end != theirs.end) {
+            current.value = s.copy(duel = null, duelFriend = null, duelError = R.string.duel_period)
+            return
+        }
+        try {
+            val outcome = versus(own.total, theirs.total)
+            current.value = s.copy(duel = outcome, duelFriend = theirs, duelError = null)
+        } catch (_: LinkageError) {
+            fail(R.string.native_error)
+        } catch (_: Exception) {
+            current.value = s.copy(duel = null, duelFriend = null, duelError = R.string.failure)
+        }
+    }
+
     private suspend fun ensureActiveContext() = currentCoroutineContext().ensureActive()
 
     fun back() {
         when (s.page) {
-            Page.Preview -> update(s.copy(page = Page.Select, bitmap = null, message = null))
+            Page.Duel ->
+                update(
+                    s.copy(
+                        page = Page.Preview,
+                        friendInput = "",
+                        duelFriend = null,
+                        duel = null,
+                        duelError = null,
+                    )
+                )
+            Page.Preview ->
+                update(
+                    s.copy(
+                        page = Page.Select,
+                        bitmap = null,
+                        poster = null,
+                        card = null,
+                        friendInput = "",
+                        duelFriend = null,
+                        duel = null,
+                        duelError = null,
+                        message = null,
+                    )
+                )
             Page.Select -> update(s.copy(page = Page.Story, export = emptySet(), message = null))
             Page.Inspector -> update(s.copy(page = Page.Review))
             Page.Story -> if (s.scene > 0) update(s.copy(scene = s.scene - 1)) else edit()
@@ -211,6 +340,18 @@ class RecapModel(private val app: Application) : AndroidViewModel(app) {
 
     fun edit() =
         update(
-            s.copy(page = Page.Review, scene = 0, recap = null, export = emptySet(), bitmap = null)
+            s.copy(
+                page = Page.Review,
+                scene = 0,
+                recap = null,
+                export = emptySet(),
+                bitmap = null,
+                poster = null,
+                card = null,
+                friendInput = "",
+                duelFriend = null,
+                duel = null,
+                duelError = null,
+            )
         )
 }

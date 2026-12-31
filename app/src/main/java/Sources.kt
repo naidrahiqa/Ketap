@@ -12,6 +12,24 @@ import uniffi.ketap.*
 
 private val fallbackIcon by lazy { pictogram(-1) }
 
+private data class AppMeta(val label: String, val icon: Bitmap)
+
+private object MetaCache {
+    private val entries =
+        object : LinkedHashMap<String, AppMeta>(64, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AppMeta>?): Boolean =
+                size > 160
+        }
+
+    @Synchronized
+    fun get(pkg: String): AppMeta? = entries[pkg]
+
+    @Synchronized
+    fun put(pkg: String, meta: AppMeta) {
+        entries[pkg] = meta
+    }
+}
+
 data class Identity(val label: String, val icon: Bitmap = fallbackIcon, val known: Boolean = true)
 
 data class Snapshot(
@@ -53,6 +71,29 @@ class AndroidUsageSource(private val context: Context) {
         val ids = sortedMapOf<String, String>()
         val apps = mutableMapOf<String, Identity>()
         val rows = mutableListOf<Bucket>()
+        fun meta(pkg: String): AppMeta? {
+            MetaCache.get(pkg)?.let {
+                return it
+            }
+            val loaded =
+                runCatching {
+                        val info = pm.getApplicationInfo(pkg, 0)
+                        val label =
+                            info.loadLabel(pm)
+                                .toString()
+                                .replace(Regex("[\\p{C}\\s]+"), " ")
+                                .trim()
+                        require(label.isNotBlank() && label != pkg)
+                        AppMeta(
+                            label,
+                            runCatching { info.loadIcon(pm).toBitmap(144, 144) }
+                                .getOrElse { fallbackIcon },
+                        )
+                    }
+                    .getOrNull() ?: return null
+            MetaCache.put(pkg, loaded)
+            return loaded
+        }
         for (grain in Grain.values()) {
             coroutineContext.ensureActive()
             val stats = manager.queryUsageStats(grain.ordinal, start, end) ?: error("query")
@@ -61,28 +102,14 @@ class AndroidUsageSource(private val context: Context) {
                 val id =
                     ids.getOrPut(row.packageName) {
                         val key = (ids.size + 1).toString().padStart(5, '0')
+                        val found = meta(row.packageName)
                         apps[key] =
-                            runCatching {
-                                    val info = pm.getApplicationInfo(row.packageName, 0)
-                                    val label =
-                                        info
-                                            .loadLabel(pm)
-                                            .toString()
-                                            .replace(Regex("[\\p{C}\\s]+"), " ")
-                                            .trim()
-                                    require(label.isNotBlank() && label != row.packageName)
-                                    Identity(
-                                        label,
-                                        runCatching { info.loadIcon(pm).toBitmap(144, 144) }
-                                            .getOrElse { fallbackIcon },
-                                    )
-                                }
-                                .getOrElse {
-                                    Identity(
-                                        context.getString(R.string.alias, ids.size + 1),
-                                        known = false,
-                                    )
-                                }
+                            if (found != null) Identity(found.label, found.icon)
+                            else
+                                Identity(
+                                    context.getString(R.string.alias, ids.size + 1),
+                                    known = false,
+                                )
                         key
                     }
                 rows +=

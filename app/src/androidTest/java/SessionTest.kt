@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
+import uniffi.ketap.VersusLeader
 
 class SessionTest {
     @Test
@@ -31,8 +32,33 @@ class SessionTest {
             step { update(state.value.copy(page = Page.Select, export = setOf("0", "1"))) }
             step { generate(true) }
             assertNotNull(model.state.value.bitmap)
+            val own = model.state.value.card!!
+            assertNotNull(model.state.value.poster)
+            step { openDuel() }
+            assertEquals(Page.Duel, model.state.value.page)
+            val friend =
+                DuelCard(
+                    true,
+                    own.start,
+                    own.end,
+                    5000000,
+                    listOf(DuelEntry("Teman", 5000000)),
+                )
+            step { friend(DuelCode.encode(friend)) }
+            step { compareFriend() }
+            assertEquals(VersusLeader.MINE, model.state.value.duel!!.leader)
+            assertEquals(own.total - 5000000, model.state.value.duel!!.deltaMs)
+            step { friend("KETAP-DUEL-1:rusak.00000000") }
+            step { compareFriend() }
+            assertNotNull(model.state.value.duelError)
+            step { back() }
+            assertEquals(Page.Preview, model.state.value.page)
+            assertNotNull(model.state.value.poster)
             step { back() }
             assertNull(model.state.value.bitmap)
+            assertNull(model.state.value.poster)
+            step { update(state.value.copy(page = Page.Select, export = setOf("0", "1"))) }
+            step { generate(true) }
             step { edit() }
             assertTrue(model.state.value.export.isEmpty())
             step { update(state.value.copy(selected = setOf("1"))) }

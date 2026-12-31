@@ -11,3 +11,5 @@
 3. Interval melintas tahun, ada gap, data kosong, izin ditolak lalu diberikan lalu dicabut. Tidak ada angka palsu atau cache bocor.
 4. Demo offline → rekap → share. Watermark CONTOH tetap ada. Buka file hasil di viewer dan periksa ukuran serta nama panjang. Batalkan share dan kembali tanpa crash.
 5. Ulangi dengan provider nyata. Catat cakupan, ABI, keterbatasan dan versi perangkat tanpa serial. Tidak perlu mengunggah statistik.
+6. Dari pratinjau, bagikan teks ringkas dan periksa hanya aplikasi terpilih yang muncul, termasuk stamp CONTOH saat demo. Bagikan GIF dan pastikan file `.gif` valid serta berukuran 540 × 960.
+7. Buka Duel teman, bagikan kode sendiri, tempel kode contoh/teman. Uji kode rusak, periode beda, campur demo dan kode cocok; pastikan tidak ada data yang keluar tanpa share sheet. Kembali ke pratinjau dan ubah pilihan ekspor untuk memastikan kartu/hasil lama hilang.

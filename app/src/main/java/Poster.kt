@@ -33,17 +33,53 @@ fun Context.duration(ms: Long, spoken: Boolean = false): String =
             ms / 1000 % 60,
         )
 
-fun line(key: String, hot: Boolean) =
+fun line(key: String, hot: Boolean, alt: Boolean = false) =
     when (key) {
-        "solo" -> if (hot) R.string.solo_hot else R.string.solo
-        "close" -> if (hot) R.string.close_hot else R.string.close
-        "tie" -> if (hot) R.string.tie_hot else R.string.tie
-        "major" -> if (hot) R.string.major_hot else R.string.major
-        "long" -> if (hot) R.string.long_hot else R.string.long_time
-        else -> if (hot) R.string.mix_hot else R.string.mix
+        "solo" -> if (hot) (if (alt) R.string.solo_hot_alt else R.string.solo_hot) else (if (alt) R.string.solo_alt else R.string.solo)
+        "close" -> if (hot) (if (alt) R.string.close_hot_alt else R.string.close_hot) else (if (alt) R.string.close_alt else R.string.close)
+        "tie" -> if (hot) (if (alt) R.string.tie_hot_alt else R.string.tie_hot) else (if (alt) R.string.tie_alt else R.string.tie)
+        "major" -> if (hot) (if (alt) R.string.major_hot_alt else R.string.major_hot) else (if (alt) R.string.major_alt else R.string.major)
+        "long" -> if (hot) (if (alt) R.string.long_hot_alt else R.string.long_hot) else (if (alt) R.string.long_alt else R.string.long_time)
+        else -> if (hot) (if (alt) R.string.mix_hot_alt else R.string.mix_hot) else (if (alt) R.string.mix_alt else R.string.mix)
     }
 
-data class PosterRow(val name: String, val duration: String, val icon: Bitmap)
+fun narrativeAlt(r: Recap): Boolean = (r.sum / 60000) % 2 == 1L
+
+data class PosterRow(val name: String, val duration: String, val ms: Long, val icon: Bitmap)
+
+fun buildPosterText(
+    period: String,
+    demo: Boolean,
+    rows: List<Pair<String, String>>,
+    total: String,
+    comment: String,
+    brand: String,
+    stamp: String,
+    totalLabel: String,
+    coverage: String,
+): String =
+    buildString {
+        append(brand).append('\n')
+        if (demo) append(stamp).append('\n')
+        append(period).append("\n\n")
+        for ((name, duration) in rows) append("• ").append(name).append(" — ").append(duration).append('\n')
+        append('\n').append(totalLabel).append(": ").append(total).append('\n')
+        append(comment).append('\n')
+        append(coverage).append('\n')
+    }
+
+fun Context.posterText(p: Poster): String =
+    buildPosterText(
+        p.period,
+        p.demo,
+        p.rows.map { it.name to it.duration },
+        p.total,
+        p.comment,
+        getString(R.string.app_name),
+        getString(R.string.stamp),
+        getString(R.string.total),
+        getString(R.string.coverage),
+    )
 
 data class Poster(
     val period: String,
@@ -59,9 +95,9 @@ fun posterData(c: Context, r: Recap, d: Snapshot, demo: Boolean, hot: Boolean) =
         dates(r.start, r.end, d.zone),
         r.ordered.take(5).map {
             val app = d.apps.getValue(it.id)
-            PosterRow(app.label, c.duration(it.ms), app.icon)
+            PosterRow(app.label, c.duration(it.ms), it.ms, app.icon)
         },
-        c.getString(line(r.narrative, hot)),
+        c.getString(line(r.narrative, hot, narrativeAlt(r))),
         c.duration(r.sum),
         demo,
         r.tied,
@@ -155,7 +191,7 @@ fun render(c: Context, p: Poster): Bitmap {
     return image
 }
 
-private fun dir(c: Context) = File(c.cacheDir, "exports")
+internal fun dir(c: Context) = File(c.cacheDir, "exports")
 
 fun cleanExports(c: Context) {
     dir(c)
@@ -164,10 +200,16 @@ fun cleanExports(c: Context) {
         ?.forEach { it.delete() }
 }
 
-fun newExport(c: Context) = File(dir(c), "${UUID.randomUUID()}.png")
+fun newExport(c: Context, extension: String = "png") =
+    File(dir(c), "${UUID.randomUUID()}.$extension")
 
 fun save(c: Context, image: Bitmap, file: File): android.net.Uri {
     dir(c).mkdirs()
     file.outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    return FileProvider.getUriForFile(c, c.packageName + ".exports", file)
+}
+
+fun saveGifFile(c: Context, p: Poster, file: File): android.net.Uri {
+    saveGif(c, p, file)
     return FileProvider.getUriForFile(c, c.packageName + ".exports", file)
 }

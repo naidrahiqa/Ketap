@@ -36,6 +36,19 @@ pub struct Recap {
     pub gap_ms: i64,
     pub tied: bool,
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum VersusLeader {
+    Mine,
+    Theirs,
+    Tie,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Versus {
+    pub leader: VersusLeader,
+    pub delta_ms: i64,
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum Problem {
     #[error("InvalidRange")]
@@ -128,6 +141,23 @@ pub fn analyze(
         tied,
     })
 }
+// Friend duel only compares two explicit totals from the same period; UI validates period match.
+#[uniffi::export]
+pub fn versus(mine: i64, theirs: i64) -> Result<Versus, Problem> {
+    if mine < 0 || theirs < 0 {
+        return Err(Problem::InvalidDuration);
+    }
+    let delta_ms = mine.checked_sub(theirs).ok_or(Problem::Overflow)?;
+    let leader = if mine > theirs {
+        VersusLeader::Mine
+    } else if theirs > mine {
+        VersusLeader::Theirs
+    } else {
+        VersusLeader::Tie
+    };
+    Ok(Versus { leader, delta_ms })
+}
+
 // One observed window per source. Never imply continuous coverage.
 #[uniffi::export]
 pub fn windows(rows: Vec<Bucket>) -> Vec<Recap> {
@@ -233,6 +263,20 @@ mod tests {
         assert_eq!(pair.ordered[0].id, "A");
         assert_eq!(pair.ordered[0].percent, 50.);
         assert_eq!(pair.duel, 0.5);
+    }
+
+    #[test]
+    fn versus_compares_totals() {
+        let mine = versus(900, 400).unwrap();
+        assert_eq!(mine.leader, VersusLeader::Mine);
+        assert_eq!(mine.delta_ms, 500);
+        let theirs = versus(100, 250).unwrap();
+        assert_eq!(theirs.leader, VersusLeader::Theirs);
+        assert_eq!(theirs.delta_ms, -150);
+        let tie = versus(500, 500).unwrap();
+        assert_eq!(tie.leader, VersusLeader::Tie);
+        assert_eq!(tie.delta_ms, 0);
+        assert!(matches!(versus(-1, 0), Err(Problem::InvalidDuration)));
     }
 
     #[test]

@@ -13,3 +13,12 @@
 | R10 | Ganti periode ketika query awal lambat | Hasil lama diabaikan, periode terpilih tetap aktif |
 
 Regresi tambahan mencakup jendela tanpa data, hanya durasi nol, label 80 karakter, zona berubah ketika aplikasi aktif, duplikat, interval konflik, overflow i64 dan izin dicabut saat render. Rekam expected, actual, status serta bukti yang disanitasi.
+
+## Tambahan 0.2
+| ID | Skenario | Hasil wajib |
+|---|---|---|
+| R11 | Ekspor teks dan GIF dari pilihan yang sama | Teks memuat CONTOH saat demo, hanya aplikasi terpilih, total dan status cakupan; GIF valid 540 × 960 dan tombol berbagi memakai tipe sesuai |
+| R12 | Duel teman | Kode sendiri bisa dibagikan; kode teman rusak, periode beda atau campur demo ditolak dengan pesan terpisah; kode cocok menampilkan total dan selisih dari Rust tanpa internet |
+| R13 | Variasi narasi dan bar ranking | Varian `_alt` dipilih deterministik dari total, nada tetap hanya mengubah teks, angka dan urutan identik; bar tidak masuk pohon TalkBack |
+
+Regresi 0.2 juga mencakup cache label/ikon yang tidak membawa pilihan lama antar snapshot, serta penghapusan poster, kartu duel dan hasil duel saat pilihan ekspor berubah.

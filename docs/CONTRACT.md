@@ -17,3 +17,6 @@ Fixture memadatkan baris sebagai [id,start_ms,end_ms,foreground_ms,grain]. Field
 windows mengembalikan pilihan rentang observasi valid per grain, terpanjang dahulu, lalu akhir terbaru dan grain terinci untuk batas identik. Rentang tanpa hasil valid dilewati. analyze menghitung ulang dari whitelist. Kotlin menyimpan hasil mentah pilihan hanya untuk editor. Field waktu start, end, ms dan sum selalu i64 milidetik. Coverage konstan available karena sumber tidak memberi bukti kontinuitas. Tidak ada input yang mengaktifkan klaim tahunan. Entry.percent memakai penyebut sum dan duel adalah bagian aplikasi pertama terhadap jumlah dua teratas.
 
 Recap.gap_ms adalah i64 milidetik. Tampilkan hanya jika ada dua entri atau lebih. Kunci solo dan close dijelaskan di ANALYTICS.md.
+
+## Kontrak duel teman 0.2
+`versus(mine: i64, theirs: i64) -> Result<Versus, Problem>` menerima dua total nonnegatif dan mengembalikan `Versus { leader, delta_ms }`. `VersusLeader` berisi `Mine`, `Theirs` atau `Tie`; `delta_ms = mine - theirs`. Nilai negatif ditolak dengan `InvalidDuration`. Validasi kode `KETAP-DUEL-1` (checksum CRC32, periode, jumlah baris 1–5, total sama dengan jumlah baris, label 1–80 karakter setelah sanitasi, flag CONTOH) berada di Kotlin karena itu parsing input, bukan perhitungan ranking. Perbandingan periode dan status demo juga di Kotlin sebelum memanggil `versus`.
